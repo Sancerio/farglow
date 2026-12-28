@@ -13,7 +13,8 @@ No account, no cloud relay, no tracking, nothing to install on the Mac.
 
 <img src="docs/demo.webp" width="100%" alt="A recording of TailVNC. Light circles a Mac mini while it connects. A finger on the trackpad moves the Mac's pointer and ticks off a to-do. A finger on the dial scrolls the list. Then the keyboard opens under the trackpad, a command is typed, and it runs on the Mac.">
 
-<sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).</sub>
+<sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).<br>
+Typing with the trackpad on screen, and recovering from a frozen picture, are in the test build and reach `main` next.</sub>
 
 </div>
 
