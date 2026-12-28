@@ -16,6 +16,7 @@ final class License: ObservableObject {
     @Published private(set) var isUnlocked = false
     @Published private var hasCheckedPurchases = false
     @Published private(set) var product: Product?
+    @Published private(set) var isStoreUnavailable = false
     @Published private(set) var purchase: Purchase = .idle
     /// Rounded up, and only published when it changes: it is on screen while the
     /// remote picture is moving.
@@ -65,7 +66,8 @@ final class License: ObservableObject {
     /// Whether time is running: someone who has paid never sees a clock.
     var isMetered: Bool { isLimited && hasCheckedPurchases && !isUnlocked }
     var isBlocked: Bool { isMetered && isOver }
-    var canTakeExtra: Bool { !freeTime.hasTakenExtra }
+    /// Nobody is locked out while the App Store can't sell them the way in.
+    var canTakeExtra: Bool { !freeTime.hasTakenExtra || isStoreUnavailable }
 
     // MARK: Free time
 
@@ -100,7 +102,7 @@ final class License: ObservableObject {
     }
 
     func takeExtra() {
-        freeTime.takeExtra()
+        freeTime.takeExtra(again: isStoreUnavailable)
         save()
         publish()
     }
@@ -133,6 +135,7 @@ final class License: ObservableObject {
     func loadProduct() async {
         guard product == nil else { return }
         product = try? await Product.products(for: [Self.productID]).first
+        isStoreUnavailable = product == nil
     }
 
     func checkPurchases() async {

@@ -26,9 +26,9 @@ struct FreeTime: Codable, Equatable {
         used += max(seconds, 0)
     }
 
-    /// Time to finish what you were doing, once a day.
-    mutating func takeExtra() {
-        guard !hasTakenExtra else { return }
+    /// Time to finish what you were doing, once a day unless `again` is set.
+    mutating func takeExtra(again: Bool = false) {
+        guard !hasTakenExtra || again, isOver else { return }
         hasTakenExtra = true
         used = min(used, Self.daily)
     }

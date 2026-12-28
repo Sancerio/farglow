@@ -28,6 +28,9 @@ final class FreeTimeTests: XCTestCase {
         time.use(5 * 60)
         time.takeExtra()
         XCTAssertTrue(time.isOver)
+        // The way out when the App Store can't sell the license.
+        time.takeExtra(again: true)
+        XCTAssertEqual(time.remaining, 5 * 60)
     }
 
     func testANewDayStartsAgainAndTheSameDayDoesNot() {
