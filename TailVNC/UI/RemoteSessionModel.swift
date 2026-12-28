@@ -173,6 +173,10 @@ final class RemoteSessionModel: ObservableObject {
     }
 
     func reconnect() {
+#if DEBUG
+        // The UI tests' picture has no computer behind it.
+        if phase == .paused, authentication == nil { phase = .connected }
+#endif
         guard isSessionVisible, authentication != nil else { return }
         reconnectTask?.cancel()
         reconnectAttempt = 0

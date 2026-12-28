@@ -42,8 +42,9 @@ final class License: ObservableObject {
         freeTime.refresh(on: .now)
 #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-ui-testing") { freeTime = FreeTime(on: .now) }
-        if arguments.contains("-free-time-nearly-over") { freeTime.use(FreeTime.daily - 4) }
+        let isNearlyOver = arguments.contains("-free-time-nearly-over")
+        if isNearlyOver || arguments.contains("-ui-testing") { freeTime = FreeTime(on: .now) }
+        if isNearlyOver { freeTime.use(FreeTime.daily - 10) }
 #endif
         self.freeTime = freeTime
         minutesLeft = Self.minutes(freeTime.remaining)

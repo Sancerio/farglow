@@ -37,7 +37,11 @@ struct ContentView: View {
                 UnlockView(license: license, isPaused: true, onContinue: {}) {
                     session.disconnect()
                 }
-                .background { Rectangle().fill(.ultraThinMaterial).ignoresSafeArea() }
+                .background {
+                    Rectangle().fill(.ultraThinMaterial)
+                        .overlay(Color.black.opacity(0.45))
+                        .ignoresSafeArea()
+                }
                 .transition(.opacity)
                 .zIndex(2)
             }
@@ -66,7 +70,7 @@ struct ContentView: View {
             // More time, a purchase, or a new day.
             if !isBlocked, session.phase == .paused { session.reconnect() }
         }
-        .task(id: license.minutesLeft) {
+        .task(id: isCounting ? license.minutesLeft : nil) {
             // Said twice, and out of the way again.
             guard isCounting, [5, 1].contains(license.minutesLeft) else { return showsTimeNote = false }
             showsTimeNote = true
