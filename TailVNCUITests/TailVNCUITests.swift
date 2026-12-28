@@ -3,6 +3,7 @@ import XCTest
 final class TailVNCUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
     }
 
     private func launch(remote: Bool) -> XCUIApplication {
@@ -27,11 +28,72 @@ final class TailVNCUITests: XCTestCase {
         XCTAssertFalse(app.buttons["connectButton"].isEnabled)
         XCTAssertTrue(app.buttons["connectButton"].isHittable)
 
-        host.tap()
-        host.typeText("example.test\n")
+        fillIn(app, host: "example.test")
+        XCTAssertTrue(app.buttons["computer-example.test"].waitForExistence(timeout: 5))
+    }
+
+    func testSwipingTurnsToTheNextComputerWithoutConnecting() {
+        let app = launch(remote: false)
+        for host in ["one.test", "two.test"] {
+            let add = app.buttons["addComputerButton"]
+            XCTAssertTrue(add.waitForExistence(timeout: 5))
+            add.tap()
+            XCTAssertTrue(app.textFields["hostField"].waitForExistence(timeout: 5))
+            fillIn(app, host: host)
+            XCTAssertTrue(app.buttons["computer-\(host)"].waitForExistence(timeout: 5))
+        }
+
+        turnPages(app)
+        app.buttons["computer-two.test"].swipeUp()
+        app.buttons["computer-two.test"].swipeDown()
+        XCTAssertFalse(app.buttons["cancelConnectionButton"].exists)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        turnPages(app)
+        XCTAssertTrue(app.buttons["connectToSelectedButton"].isHittable)
+        keepScreenshot("computers-sideways")
+    }
+
+    func testDisconnectIsInReachSideways() {
+        let app = launch(remote: true)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let collapse = app.buttons["collapseControlsButton"]
+        XCTAssertTrue(collapse.waitForExistence(timeout: 5))
+        app.buttons["moreMenu"].tap()
+        let disconnect = app.buttons["Disconnect"]
+        // Menus only build the rows that are on screen.
+        XCTAssertTrue(disconnect.waitForExistence(timeout: 3))
+        XCTAssertTrue(disconnect.isHittable)
+        keepScreenshot("menu-sideways")
+        disconnect.tap()
+        XCTAssertTrue(collapse.waitForNonExistence(timeout: 5))
+    }
+
+    private func turnPages(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["two.test"].waitForExistence(timeout: 3))
+        for velocity in [XCUIGestureVelocity.fast, .default, .slow] {
+            app.buttons["computer-two.test"].swipeRight(velocity: velocity)
+            XCTAssertTrue(app.staticTexts["one.test"].waitForExistence(timeout: 3), "\(velocity)")
+            app.buttons["computer-one.test"].swipeLeft(velocity: velocity)
+            XCTAssertTrue(app.staticTexts["two.test"].waitForExistence(timeout: 3), "\(velocity)")
+        }
+    }
+
+    private func fillIn(_ app: XCUIApplication, host: String) {
+        app.textFields["hostField"].tap()
+        app.textFields["hostField"].typeText(host + "\n")
         app.textFields["usernameField"].typeText("demo")
         app.buttons["saveButton"].tap()
-        XCTAssertTrue(app.buttons["computer-example.test"].waitForExistence(timeout: 5))
+    }
+
+    private func keepScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     func testZoomButtonAndPinchToggleTheFit() {

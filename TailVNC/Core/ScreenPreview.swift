@@ -28,9 +28,44 @@ enum ScreenPreview {
         UIImage(contentsOfFile: url(for: id).path)
     }
 
+    static func date(for id: UUID) -> Date? {
+        try? url(for: id).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    }
+
     static func delete(for id: UUID) {
         queue.async { try? FileManager.default.removeItem(at: url(for: id)) }
     }
 
     static let didChange = Notification.Name("ScreenPreviewDidChange")
+}
+
+/// Pictures ready to draw, so swiping between computers never waits for a file.
+@MainActor
+final class PreviewStore: ObservableObject {
+    struct Preview {
+        let image: UIImage
+        /// A few pixels wide: enough for the light the screen throws on the wall.
+        let glow: UIImage
+        let date: Date?
+    }
+
+    @Published private var previews: [UUID: Preview] = [:]
+
+    init(_ computers: [SavedComputer]) { load(computers) }
+
+    subscript(id: UUID) -> Preview? { previews[id] }
+
+    func load(_ computers: [SavedComputer]) {
+        var loaded: [UUID: Preview] = [:]
+        for computer in computers {
+            guard let file = ScreenPreview.load(for: computer.id) else { continue }
+            let image = file.preparingForDisplay() ?? file
+            loaded[computer.id] = Preview(
+                image: image,
+                glow: image.cgImage.flatMap(ScreenLight.soften) ?? image,
+                date: ScreenPreview.date(for: computer.id)
+            )
+        }
+        previews = loaded
+    }
 }

@@ -36,6 +36,7 @@ enum ScrollSpeed: String, CaseIterable, Identifiable {
 @MainActor
 final class CanvasController: ObservableObject {
     @Published fileprivate(set) var isZoomed = false
+    let dial = DialMotion()
     fileprivate weak var view: RemoteCanvasView?
 
     func toggleZoom() { view?.toggleZoom() }
@@ -101,7 +102,8 @@ final class RemoteCanvasView: TouchSurfaceView {
         self.session = session
         self.controller = controller
         super.init(frame: .zero)
-        backgroundColor = .black
+        // The light of the room shows beside the picture.
+        backgroundColor = .clear
         clipsToBounds = true
         isAccessibilityElement = true
         accessibilityLabel = "Remote desktop"
@@ -480,7 +482,11 @@ final class RemoteCanvasView: TouchSurfaceView {
     }
 
     private func send(_ steps: [RemoteScroll]) {
-        for step in steps { session.scroll(step, at: scrollPoint, smooth: settings.smoothScrolling) }
+        for step in steps {
+            session.scroll(step, at: scrollPoint, smooth: settings.smoothScrolling)
+            let distance = CGFloat(step.y) * (settings.reverseScrolling ? -1 : 1)
+            if distance != 0 { controller.dial.move(by: distance * 0.5) }
+        }
     }
 
     private func coastPan(_ velocity: CGPoint) {
@@ -555,7 +561,7 @@ final class RemoteCanvasView: TouchSurfaceView {
     }
 }
 
-private final class DisplayLinkTarget: NSObject {
+final class DisplayLinkTarget: NSObject {
     private let action: (CADisplayLink) -> Void
 
     init(_ action: @escaping (CADisplayLink) -> Void) { self.action = action }

@@ -4,6 +4,7 @@ struct ContentView: View {
     @StateObject private var session: RemoteSessionModel
     @StateObject private var store = ComputerStore()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {
         let session = RemoteSessionModel()
@@ -16,13 +17,22 @@ struct ContentView: View {
     }
 
     var body: some View {
-        Group {
-            if session.isSessionVisible {
+        ZStack {
+            if session.isSessionVisible, session.hasFrame {
                 RemoteDesktopView(session: session)
+                    .transition(.opacity)
+                    .zIndex(1)
             } else {
+                // Leaning in to the display, which sits above the middle.
                 ComputersView(session: session, store: store)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .opacity,
+                        removal: .scale(scale: 1.35, anchor: UnitPoint(x: 0.5, y: 0.3)).combined(with: .opacity)
+                    ))
             }
         }
+        .background(Color.black.ignoresSafeArea())
+        .animation(.smooth(duration: 0.55), value: session.hasFrame)
         .preferredColorScheme(.dark)
         .onChange(of: scenePhase) { _, phase in
             switch phase {

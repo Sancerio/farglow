@@ -69,14 +69,13 @@ private struct KeyRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.cyan)
+            .foregroundStyle(.white)
             .padding(.trailing, 6)
             .accessibilityLabel("Hide keyboard")
             .accessibilityIdentifier("hideKeyboardButton")
         }
         .font(.system(size: 16, weight: .medium))
         .frame(height: KeyRowInputView.height)
-        .background(Color(white: 0.11))
         .environment(\.colorScheme, .dark)
     }
 
@@ -116,7 +115,7 @@ private struct KeyCap: ViewModifier {
             .padding(.horizontal, 8)
             .frame(minWidth: 40, minHeight: 38)
             .foregroundStyle(isOn ? .black : .white)
-            .background(isOn ? Color.cyan : Color(white: 0.27), in: RoundedRectangle(cornerRadius: 8))
+            .background(.white.opacity(isOn ? 1 : 0.13), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             .contentShape(Rectangle())
     }
 }
@@ -129,8 +128,10 @@ private final class KeyRowInputView: UIInputView {
         host = UIHostingController(rootView: KeyRow(session: session, onDone: onDone))
         super.init(
             frame: CGRect(x: 0, y: 0, width: 320, height: Self.height),
-            inputViewStyle: .keyboard
+            inputViewStyle: .default
         )
+        // The keys float in the room, over nothing of their own.
+        backgroundColor = .clear
         // Without this the row shifts up by the home indicator's safe area.
         host.safeAreaRegions = []
         host.view.backgroundColor = .clear

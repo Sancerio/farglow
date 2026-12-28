@@ -40,7 +40,7 @@ enum RFBClientError: LocalizedError {
         case .timedOut:
             return "The computer didn’t answer. Check that it’s awake and that Tailscale is connected on both devices."
         case .unexpectedEndOfStream:
-            return "The VNC server closed the connection."
+            return "The Mac closed the connection. Try again in a moment."
         case .invalidProtocolVersion(let value):
             return "Unsupported RFB greeting: \(value)"
         case .serverRejected(let reason):
@@ -48,7 +48,7 @@ enum RFBClientError: LocalizedError {
         case .authenticationUnavailable(let method, let types):
             return "This computer doesn’t offer \(method) sign-in (types: \(types)). Try the other sign-in method."
         case .authenticationFailed(let reason):
-            return "The computer didn’t accept this sign-in (\(reason))."
+            return "That sign-in wasn’t accepted. Check the username and password. (\(reason))"
         case .unsupportedServerMessage(let type):
             return "The server sent unsupported message type \(type)."
         case .unsupportedEncoding(let encoding):

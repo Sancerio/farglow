@@ -17,7 +17,7 @@ TailVNC is an early MVP. It currently targets the smallest useful feature set:
 - ZRLE and Zlib compressed updates from macOS, Tight/JPEG from servers that offer
   it, and a raw fallback
 - a laptop layout in portrait: the Mac's screen on top, a trackpad below with
-  click buttons and a one-finger scroll strip
+  click buttons and a one-finger scroll dial
 - full-screen landscape with a small toolbar that folds away, and a choice of
   **trackpad** (slide to move the pointer) or **touch** (tap where you want to click)
 - pixel-precise scrolling with momentum on Macs, and wheel clicks elsewhere
@@ -25,8 +25,9 @@ TailVNC is an early MVP. It currently targets the smallest useful feature set:
   Spaces, and a one-tap zoom that follows the pointer
 - a key row with sticky ⌘ ⌥ ⌃ ⇧, arrows, and function keys, plus a shortcuts menu
 - hardware keyboard shortcuts
-- saved computers with a picture of their last screen, and passwords kept in the
-  iOS Keychain
+- saved computers shown as displays with their last screen, lit when the computer
+  answers, and passwords kept in the iOS Keychain
+- a check while you type an address that something answers there
 - automatic reconnection after a dropped network or a trip to another app
 - direct host, MagicDNS name, or IP address connections
 
@@ -54,7 +55,10 @@ credentials with
 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; it does not sync the
 credentials through iCloud.
 
-The picture on each computer's card is the last screen you saw. It is stored in
+While the list of computers is open, the app opens and closes a connection to each
+saved address about every 20 seconds to see whether it answers. It sends nothing.
+
+The picture on each computer's display is the last screen you saw. It is stored in
 the app's caches, unreadable while the phone is locked, and deleted with the
 computer.
 

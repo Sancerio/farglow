@@ -21,6 +21,7 @@ final class RemoteSessionModel: ObservableObject {
     // Frames go straight to the canvas. Publishing them would re-evaluate every
     // SwiftUI control on each screen update.
     private(set) var frame: CGImage?
+    let light = ScreenLight()
     private(set) var remoteSize: CGSize = .zero
     private(set) var cursor: RemoteCursor?
     var onFrame: (() -> Void)?
@@ -87,6 +88,7 @@ final class RemoteSessionModel: ObservableObject {
         cursor = nil
         hasFrame = false
         remoteSize = .zero
+        light.reset()
         modifiers = StickyModifiers()
         UIApplication.shared.isIdleTimerDisabled = false
     }
@@ -111,6 +113,7 @@ final class RemoteSessionModel: ObservableObject {
             guard let self, let client, client === self.client else { return }
             self.frame = image
             self.remoteSize = size
+            self.light.follow(image)
             if !self.hasFrame { self.hasFrame = true }
             self.onFrame?()
         }

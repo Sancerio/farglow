@@ -25,11 +25,16 @@ struct RemoteDesktopView: View {
                 if session.hasFrame, !isLandscape, !keyboardActive {
                     dock(hasPanel: hasPanel)
                     if hasPanel {
-                        TrackpadPanel(controller: canvas)
+                        TrackpadPanel(controller: canvas, light: session.light)
                             .frame(height: min(geometry.size.height * 0.42, 400))
                             .transition(.move(edge: .bottom))
                     }
                 }
+            }
+            .background {
+                LiveRoom(light: session.light, center: UnitPoint(
+                    x: 0.5, y: isLandscape ? 0.5 : hasPanel ? 0.25 : keyboardActive ? 0.3 : 0.45
+                ))
             }
             .overlay(alignment: .trailing) {
                 if session.hasFrame, isLandscape, !keyboardActive { sideDock }
@@ -77,51 +82,24 @@ struct RemoteDesktopView: View {
                 if session.phase == .reconnecting { reconnectingBanner }
             }
             .animation(.snappy, value: session.phase)
-        } else {
-            connectingView
         }
     }
 
     private var reconnectingBanner: some View {
-        HStack(spacing: 10) {
-            ProgressView().controlSize(.small)
-            Text("Reconnecting…").font(.subheadline.weight(.semibold))
+        HStack(spacing: 12) {
+            ProgressView().controlSize(.small).tint(.white)
+            Text("Reconnecting…").font(.subheadline.weight(.medium))
             Button("Close") { close() }
-                .font(.subheadline)
+                .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 44)
         }
-        .padding(.horizontal, 16)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 18)
         .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
         .padding(.top, 8)
         .transition(.move(edge: .top).combined(with: .opacity))
         .accessibilityIdentifier("reconnectingBanner")
-    }
-
-    private var connectingView: some View {
-        VStack(spacing: 18) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(.cyan)
-            Text(session.computer?.displayName ?? "")
-                .font(.title3.weight(.semibold))
-            Text(connectingText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Button("Cancel", role: .cancel) { close() }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .accessibilityIdentifier("cancelConnectionButton")
-        }
-        .padding(30)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var connectingText: String {
-        switch session.phase {
-        case .connecting(let text): return text
-        case .reconnecting: return "Reconnecting…"
-        default: return "Loading the screen…"
-        }
     }
 
     // MARK: Controls
@@ -142,8 +120,12 @@ struct RemoteDesktopView: View {
             menus
         }
         .controlStyle()
+        .frame(height: 50)
+        .background(.white.opacity(0.09), in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.07)))
         .frame(maxWidth: 480)
-        .frame(height: 52)
+        .padding(.horizontal, 12)
+        .padding(.bottom, hasPanel ? 10 : 6)
         .frame(maxWidth: .infinity)
     }
 
@@ -219,7 +201,7 @@ struct RemoteDesktopView: View {
 
     private func controlLabel(_ systemImage: String) -> some View {
         Image(systemName: systemImage)
-            .font(.system(size: 20, weight: .medium))
+            .font(.system(size: 19, weight: .regular))
             .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
             .contentShape(Rectangle())
     }
@@ -262,22 +244,24 @@ struct RemoteDesktopView: View {
     @ViewBuilder
     private var moreMenu: some View {
         Section {
-            Picker("Picture", selection: Binding(
-                get: { session.performanceMode },
-                set: { session.setPerformanceMode($0) }
-            )) {
-                ForEach(RFBPerformanceMode.allCases) { mode in
-                    Label {
-                        Text(mode.title)
-                        Text(mode.detail)
-                    } icon: {
-                        Image(systemName: mode.systemImage)
+            // Folded away, so Disconnect stays on screen with the phone sideways.
+            Menu("Picture", systemImage: "photo") {
+                Picker("Picture", selection: Binding(
+                    get: { session.performanceMode },
+                    set: { session.setPerformanceMode($0) }
+                )) {
+                    ForEach(RFBPerformanceMode.allCases) { mode in
+                        Label {
+                            Text(mode.title)
+                            Text(mode.detail)
+                        } icon: {
+                            Image(systemName: mode.systemImage)
+                        }
+                        .tag(mode)
                     }
-                    .tag(mode)
                 }
             }
-        }
-        Section {
+            .accessibilityIdentifier("pictureMenu")
             Menu("Scrolling", systemImage: "arrow.up.and.down") {
                 Picker("Speed", selection: $scrollSpeed) {
                     ForEach(ScrollSpeed.allCases) { Text($0.title).tag($0) }
@@ -307,63 +291,5 @@ struct RemoteDesktopView: View {
 private extension View {
     func controlStyle() -> some View {
         menuOrder(.fixed).buttonStyle(.plain).foregroundStyle(.white)
-    }
-}
-
-private struct GestureGuide: View {
-    @Environment(\.dismiss) private var dismiss
-
-    private typealias Row = (symbol: String, gesture: String, result: String)
-    private let trackpad: [Row] = [
-        ("cursorarrow.motionlines", "Slide one finger", "Move the pointer"),
-        ("cursorarrow.click", "Tap", "Click"),
-        ("arrow.up.and.down", "Slide on the right edge", "Scroll with one thumb")
-    ]
-    private let picture: [Row] = [
-        ("hand.tap", "Tap", "Click there"),
-        ("hand.draw", "Slide one finger", "Scroll, or move around when zoomed in")
-    ]
-    private let everywhere: [Row] = [
-        ("arrow.up.and.down", "Slide two fingers", "Scroll"),
-        ("hand.tap", "Tap with two fingers", "Right-click"),
-        ("hand.draw", "Hold, then move", "Drag or select"),
-        ("arrow.up.left.and.arrow.down.right", "Pinch", "Zoom"),
-        ("rectangle.3.group", "Swipe three fingers up", "Mission Control"),
-        ("arrow.left.and.right", "Swipe three fingers sideways", "Switch desktops")
-    ]
-
-    var body: some View {
-        NavigationStack {
-            List {
-                section("On the trackpad", trackpad)
-                section("On the picture", picture)
-                section("On both", everywhere)
-                Section {} footer: {
-                    Text("Turn the phone sideways for a full-size picture. There, the pointer button chooses whether the picture acts as a trackpad or is touched directly.")
-                }
-            }
-            .navigationTitle("Gestures")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("gestureGuideDone")
-                }
-            }
-        }
-        .tint(.cyan)
-        .presentationDetents([.medium, .large])
-    }
-
-    private func section(_ title: String, _ rows: [Row]) -> some View {
-        Section(title) {
-            ForEach(rows, id: \.gesture) { row in
-                LabeledContent {
-                    Text(row.result).multilineTextAlignment(.trailing)
-                } label: {
-                    Label(row.gesture, systemImage: row.symbol)
-                }
-            }
-        }
     }
 }

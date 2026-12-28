@@ -1,11 +1,23 @@
 import SwiftUI
 
+/// A dark room with your Mac in it. The display is lit when the Mac answers, and
+/// connecting happens on that display before the view moves into it.
 struct ComputersView: View {
     @ObservedObject var session: RemoteSessionModel
     @ObservedObject var store: ComputerStore
+    @StateObject private var previews: PreviewStore
+    @StateObject private var monitor = HostMonitor()
+    @AppStorage("selectedComputer") private var lastSelected = ""
+    @State private var selection: UUID?
+    @GestureState(resetTransaction: Transaction(animation: .snappy(duration: 0.38))) private var drag: CGFloat = 0
     @State private var editor: EditorRequest?
-    @State private var computerToDelete: SavedComputer?
-    @State private var previewVersion = 0
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(session: RemoteSessionModel, store: ComputerStore) {
+        self.session = session
+        self.store = store
+        _previews = StateObject(wrappedValue: PreviewStore(store.computers))
+    }
 
     private struct EditorRequest: Identifiable {
         let id = UUID()
@@ -13,170 +25,305 @@ struct ComputersView: View {
         let isNew: Bool
     }
 
+    private struct WatchKey: Equatable {
+        let computers: [SavedComputer]
+        let isActive: Bool
+    }
+
+    private var selected: SavedComputer? {
+        store.computers.first { $0.id == selection }
+            ?? store.computers.first { $0.id.uuidString == lastSelected }
+            ?? store.computers.first
+    }
+
+    private var isConnecting: Bool { session.isSessionVisible }
+
     var body: some View {
-        NavigationStack {
-            Group {
+        GeometryReader { geometry in
+            let isWide = geometry.size.width > geometry.size.height
+            ZStack {
+                room
                 if store.computers.isEmpty {
-                    emptyState
+                    WelcomeView(isWide: isWide, onAdd: add)
+                } else if isWide {
+                    HStack(spacing: 0) {
+                        carousel(
+                            width: displayWidth(in: geometry.size, isWide: true), page: geometry.size.width * 0.56
+                        )
+                        VStack(spacing: 22) {
+                            details
+                            actions
+                        }
+                        .padding(.horizontal, 24)
+                        .frame(maxWidth: .infinity)
+                    }
                 } else {
-                    list
-                }
-            }
-            .navigationTitle("Computers")
-            .toolbar {
-                if !store.computers.isEmpty {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Add computer", systemImage: "plus", action: add)
-                            .accessibilityIdentifier("addComputerButton")
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        carousel(width: displayWidth(in: geometry.size, isWide: false), page: geometry.size.width)
+                        details
+                            .padding(.top, 44)
+                            .padding(.horizontal, 24)
+                        Spacer(minLength: 0)
+                        Spacer(minLength: 0)
+                        actions
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 12)
                     }
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                if !store.computers.isEmpty { addButton }
+            }
         }
-        .tint(.cyan)
+        .tint(.white)
+        .onAppear {
+            selection = selected?.id
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ScreenPreview.didChange)) { _ in
+            previews.load(store.computers)
+        }
+        .onChange(of: selection) { _, new in
+            if let new { lastSelected = new.uuidString }
+        }
+        .onChange(of: store.computers) { old, new in
+            // Turn to a computer that was just added.
+            if new.count > old.count { withAnimation(.smooth) { selection = new.last?.id } }
+            if !new.contains(where: { $0.id == selection }) { selection = new.first?.id }
+        }
+        .task(id: WatchKey(computers: store.computers, isActive: scenePhase == .active && !isConnecting)) {
+            guard scenePhase == .active, !isConnecting else { return }
+            await monitor.watch(store.computers)
+        }
+        .sensoryFeedback(.error, trigger: failure) { _, new in new != nil }
         .sheet(item: $editor) { request in
-            ComputerEditor(computer: request.computer, isNew: request.isNew) { computer, authentication in
+            ComputerEditor(preview: previews[request.computer.id], computer: request.computer, isNew: request.isNew) { computer, authentication in
                 store.save(computer)
                 session.connect(to: computer, authentication: authentication)
             } onSave: { computer in
                 store.save(computer)
+            } onDelete: { computer in
+                session.dismissError()
+                store.delete(computer)
             }
         }
-        .confirmationDialog(
-            "Delete \(computerToDelete?.displayName ?? "computer")?",
-            isPresented: Binding(get: { computerToDelete != nil }, set: { if !$0 { computerToDelete = nil } }),
-            titleVisibility: .visible,
-            presenting: computerToDelete
-        ) { computer in
-            Button("Delete", role: .destructive) { store.delete(computer) }
-        } message: { _ in
-            Text("Its saved password is removed from this device.")
-        }
     }
 
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No computers yet", systemImage: "desktopcomputer")
-        } description: {
-            Text("Turn on Screen Sharing on your Mac, then add its Tailscale name or address.")
-        } actions: {
-            Button("Add computer", action: add)
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(.black)
-                .controlSize(.large)
-                .accessibilityIdentifier("addComputerButton")
-        }
-    }
+    // MARK: Room
 
-    private var list: some View {
-        ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300, maximum: 520), spacing: 20)], spacing: 20) {
-                if case .failed(let message) = session.phase {
-                    errorCard(message)
+    /// The wall behind the display, lit by whatever is on its screen.
+    private var room: some View {
+        ZStack {
+            Room.wall
+            if let selected {
+                GeometryReader { geometry in
+                    // Centred behind the display and wider than it.
+                    let isWide = geometry.size.width > geometry.size.height
+                    let width = isWide ? geometry.size.width * 1.1 : geometry.size.width * 2
+                    ScreenGlow(glow: previews[selected.id]?.glow)
+                        .frame(width: width, height: width * 0.8)
+                        .mask(RadialGradient(
+                            stops: [
+                                .init(color: .white, location: 0), .init(color: .white.opacity(0.5), location: 0.5),
+                                .init(color: .clear, location: 1)
+                            ],
+                            center: .center, startRadius: 0, endRadius: width * 0.42
+                        ))
+                        .blur(radius: 40)
+                        .position(
+                            x: geometry.size.width * (isWide ? 0.3 : 0.5),
+                            y: geometry.size.height * (isWide ? 0.45 : 0.31)
+                        )
                 }
-                ForEach(store.computers) { card($0) }
+                .opacity(light(of: selected) == .off ? 0.1 : 0.6)
+                .id(selected.id)
+                .transition(.opacity)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
         }
-        .onReceive(NotificationCenter.default.publisher(for: ScreenPreview.didChange)) { _ in
-            previewVersion += 1
-        }
+        .animation(.easeInOut(duration: 0.7), value: selected?.id)
+        .animation(.easeInOut(duration: 0.7), value: selected.map(light))
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
-    private func errorCard(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label {
-                Text(message).fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-            }
-            .accessibilityIdentifier("connectionError")
-            HStack {
-                if let failed = session.computer.flatMap({ last in
-                    store.computers.first { $0.id == last.id }
-                }) {
-                    Button("Try again") { connect(failed) }
-                    Button("Edit") { edit(failed) }
-                }
-                Spacer()
-                Button("Dismiss") { session.dismissError() }
-            }
-            .buttonStyle(.bordered)
-        }
-        .font(.subheadline)
-        .padding(16)
-        .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 20))
+    private func displayWidth(in size: CGSize, isWide: Bool) -> CGFloat {
+        isWide
+            ? min(size.width * 0.46, size.height * 0.92)
+            : min(size.width - 56, size.height * 0.62, 620)
     }
 
-    /// The computer's screen as it was last time, so it is recognized at a glance.
-    private func card(_ computer: SavedComputer) -> some View {
-        VStack(spacing: 0) {
-            Button { connect(computer) } label: {
-                Color(white: 0.08)
-                    .aspectRatio(16 / 10, contentMode: .fit)
-                    .overlay { preview(computer) }
-                    .clipped()
+    /// Where each display stands follows from the selected one, so the row can
+    /// never rest between two or lose its place when the phone is turned.
+    private func carousel(width: CGFloat, page: CGFloat) -> some View {
+        let current = store.computers.firstIndex { $0.id == selected?.id } ?? 0
+        return ZStack {
+            ForEach(Array(store.computers.enumerated()), id: \.element.id) { index, computer in
+                let place = CGFloat(index - current) + drag / page
+                let turn = min(max(place, -1), 1)
+                // Not a button: one would also take a swipe that strays
+                // up or down for a press, and connect.
+                MacDisplay(preview: previews[computer.id], light: light(of: computer), width: width)
                     .contentShape(Rectangle())
+                    .onTapGesture { if !isConnecting { connect(computer) } }
+                    .accessibilityElement()
+                    .accessibilityLabel("Connect to \(computer.displayName)")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { if !isConnecting { connect(computer) } }
+                    .accessibilityIdentifier("computer-\(computer.displayName)")
+                    .scaleEffect(1 - abs(turn) * 0.18)
+                    .rotation3DEffect(.degrees(turn * -28), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+                    .opacity(1 - abs(turn) * 0.5)
+                    .offset(x: place * page)
             }
-            .accessibilityLabel("Connect to \(computer.displayName)")
-            .accessibilityIdentifier("computer-\(computer.displayName)")
-
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(computer.displayName).font(.headline)
-                    Text(detail(computer)).font(.subheadline).foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                Spacer(minLength: 0)
-                Menu {
-                    Button("Edit", systemImage: "pencil") { edit(computer) }
-                    Button("Delete", systemImage: "trash", role: .destructive) { computerToDelete = computer }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .foregroundStyle(.secondary)
-                .accessibilityLabel("Options for \(computer.displayName)")
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 6)
-            .padding(.vertical, 8)
         }
-        .buttonStyle(.plain)
-        .background(Color(white: 0.13))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.08)))
+        .frame(width: page, height: MacDisplay.height(for: width))
+        .contentShape(Rectangle())
+        .gesture(turning(from: current, page: page), including: canTurn ? .all : .subviews)
+    }
+
+    private var canTurn: Bool { !isConnecting && store.computers.count > 1 }
+
+    private func turning(from current: Int, page: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 10)
+            .updating($drag) { value, drag, _ in
+                let isPastTheEnd = value.translation.width > 0 ? current == 0 : current == store.computers.count - 1
+                drag = value.translation.width * (isPastTheEnd ? 0.25 : 1)
+            }
+            .onEnded { value in
+                guard abs(value.translation.width) > abs(value.translation.height),
+                      abs(value.predictedEndTranslation.width) > page * 0.35 else { return }
+                let next = current + (value.translation.width < 0 ? 1 : -1)
+                guard store.computers.indices.contains(next) else { return }
+                withAnimation(.snappy(duration: 0.38)) { selection = store.computers[next].id }
+            }
+    }
+
+    // MARK: Words
+
+    @ViewBuilder
+    private var details: some View {
+        if let selected {
+            VStack(spacing: 10) {
+                Text(selected.displayName)
+                    .font(.system(.largeTitle, design: .default, weight: .semibold))
+                    .fontWidth(.expanded)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                status(of: selected)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Room for two lines, so nothing moves when the words change.
+                    .frame(minHeight: 48, alignment: .top)
+                if store.computers.count > 1 { pageDots }
+            }
+            .frame(maxWidth: 460)
+            .animation(.smooth, value: selected.id)
+        }
     }
 
     @ViewBuilder
-    private func preview(_ computer: SavedComputer) -> some View {
-        // Read here so the placeholder also redraws once a picture is saved.
-        let version = previewVersion
-        if let image = ScreenPreview.load(for: computer.id) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .id(version)
+    private func status(of computer: SavedComputer) -> some View {
+        if case .connecting(let text) = session.phase, session.computer?.id == computer.id {
+            Text(text).contentTransition(.opacity).accessibilityIdentifier("connectingStatus")
+        } else if isConnecting {
+            Text("Loading the screen…")
+        } else if let failure {
+            Text(failure).foregroundStyle(.orange).accessibilityIdentifier("connectionError")
         } else {
-            Image(systemName: "desktopcomputer")
-                .font(.system(size: 52, weight: .light))
-                .foregroundStyle(.cyan)
+            switch monitor.state(of: computer) {
+            case .checking:
+                Text("Looking for it…")
+            case .awake(let milliseconds):
+                HStack(spacing: 8) {
+                    Circle().fill(.green).frame(width: 8, height: 8)
+                    Text("Awake").foregroundStyle(.primary)
+                    Text("\(milliseconds) ms").monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            case .silent:
+                Text("Not answering. It may be asleep, or Tailscale may be off.")
+            }
         }
     }
 
-    private func detail(_ computer: SavedComputer) -> String {
-        let address = computer.port == 5900 ? computer.host : "\(computer.host):\(computer.port)"
-        if computer.name.isEmpty {
-            return computer.username.isEmpty ? "VNC password" : computer.username
+    private var pageDots: some View {
+        HStack(spacing: 8) {
+            ForEach(store.computers) { computer in
+                Capsule()
+                    .fill(.white.opacity(computer.id == selected?.id ? 0.9 : 0.25))
+                    .frame(width: computer.id == selected?.id ? 20 : 7, height: 7)
+            }
         }
-        return computer.username.isEmpty ? address : "\(computer.username) · \(address)"
+        .animation(.snappy, value: selected?.id)
+        .accessibilityHidden(true)
     }
 
-    private func add() {
-        editor = EditorRequest(computer: SavedComputer(), isNew: true)
+    // MARK: Actions
+
+    /// Everything to press sits at the bottom, within reach of a thumb.
+    @ViewBuilder
+    private var actions: some View {
+        if let selected {
+            HStack(spacing: 12) {
+                if isConnecting {
+                    Button("Cancel") { session.disconnect() }
+                        .buttonStyle(QuietButtonStyle())
+                        .accessibilityIdentifier("cancelConnectionButton")
+                } else {
+                    Button(failure == nil ? "Connect" : "Try again") { connect(selected) }
+                        .buttonStyle(ProminentButtonStyle())
+                        .accessibilityIdentifier("connectToSelectedButton")
+                    Button { edit(selected) } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.title3)
+                            .frame(width: 54, height: 54)
+                            .background(.white.opacity(0.12), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Edit \(selected.displayName)")
+                    .accessibilityIdentifier("editComputerButton")
+                }
+            }
+            .frame(maxWidth: 420)
+            .animation(.snappy, value: isConnecting)
+        }
     }
+
+    private var addButton: some View {
+        Button(action: add) {
+            Image(systemName: "plus")
+                .font(.title3.weight(.medium))
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.12), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 20)
+        .padding(.top, 6)
+        .opacity(isConnecting ? 0 : 1)
+        .accessibilityLabel("Add computer")
+        .accessibilityIdentifier("addComputerButton")
+    }
+
+    /// Why the last try failed, while its computer is the one on show.
+    private var failure: String? {
+        guard case .failed(let message) = session.phase, session.computer?.id == selected?.id else { return nil }
+        return message
+    }
+
+    private func light(of computer: SavedComputer) -> MacDisplay.Light {
+        if isConnecting { return session.computer?.id == computer.id ? .connecting : .off }
+        switch monitor.state(of: computer) {
+        case .awake: return .on
+        case .checking: return .dim
+        case .silent: return .off
+        }
+    }
+
+    private func add() { editor = EditorRequest(computer: SavedComputer(), isNew: true) }
 
     private func edit(_ computer: SavedComputer) {
         editor = EditorRequest(computer: computer, isNew: false)
@@ -191,184 +338,45 @@ struct ComputersView: View {
     }
 }
 
-private struct ComputerEditor: View {
-    @State var computer: SavedComputer
-    let isNew: Bool
-    let onConnect: (SavedComputer, RFBAuthentication) -> Void
-    let onSave: (SavedComputer) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage("rememberPassword") private var rememberPassword = true
-    @State private var password = ""
-    @State private var portText = ""
-    @State private var saveError: String?
-    @FocusState private var focus: Field?
-
-    private enum Field { case host, name, username, password, port }
-
-    private var cleaned: SavedComputer? {
-        var result = computer
-        result.host = computer.host.trimmingCharacters(in: .whitespacesAndNewlines)
-        result.name = computer.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        result.username = computer.signIn == .macAccount
-            ? computer.username.trimmingCharacters(in: .whitespacesAndNewlines) : ""
-        guard !result.host.isEmpty, let port = UInt16(portText), port > 0 else { return nil }
-        if result.signIn == .macAccount, result.username.isEmpty { return nil }
-        result.port = port
-        return result
-    }
+/// The first launch: the app's pointer arrives and draws its tail.
+private struct WelcomeView: View {
+    let isWide: Bool
+    let onAdd: () -> Void
+    @State private var progress: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Address", text: $computer.host, prompt: Text("Tailscale name or 100.x.x.x"))
-                        .keyboardType(.URL)
-                        .textContentType(.URL)
-                        .focused($focus, equals: .host)
-                        .submitLabel(.next)
-                        .onSubmit { focus = computer.signIn == .macAccount ? .username : .password }
-                        .accessibilityIdentifier("hostField")
-                    TextField("Name (optional)", text: $computer.name)
-                        .textInputAutocapitalization(.words)
-                        .focused($focus, equals: .name)
-                        .accessibilityIdentifier("nameField")
-                } header: {
-                    Text("Computer")
+        let layout = isWide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 0))
+        layout {
+            PointerMark(progress: progress)
+                .frame(maxWidth: 230, maxHeight: isWide ? 230 : .infinity)
+                .background {
+                    Circle().fill(Color(red: 0.2, green: 0.32, blue: 0.9)).blur(radius: 90).opacity(0.4)
                 }
-
-                Section {
-                    Picker("Sign in with", selection: $computer.signIn) {
-                        ForEach(SavedComputer.SignIn.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("authenticationPicker")
-
-                    if computer.signIn == .macAccount {
-                        TextField("Mac username", text: $computer.username)
-                            .textContentType(.username)
-                            .focused($focus, equals: .username)
-                            .submitLabel(.next)
-                            .onSubmit { focus = .password }
-                            .accessibilityIdentifier("usernameField")
-                    }
-                    SecureField(
-                        computer.signIn == .macAccount ? "Mac password" : "VNC password",
-                        text: $password
-                    )
-                    .textContentType(.password)
-                    .focused($focus, equals: .password)
-                    .submitLabel(.go)
-                    .onSubmit(connect)
-                    .accessibilityIdentifier("passwordField")
-
-                    Toggle("Remember password", isOn: $rememberPassword)
-                } header: {
-                    Text("Sign in")
-                } footer: {
-                    Text(computer.signIn == .macAccount
-                         ? "Use the short account name and password you log in to the Mac with."
-                         : "VNC passwords use only the first 8 characters and can’t unlock a locked Mac.")
-                }
-
-                Section("Advanced") {
-                    LabeledContent("Port") {
-                        TextField("5900", text: $portText)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .focused($focus, equals: .port)
-                            .accessibilityIdentifier("portField")
-                    }
-                }
-
-                if let saveError {
-                    Label(saveError, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                }
+            VStack(spacing: 14) {
+                Text("Your Mac,\nwithin reach")
+                    .font(.system(.largeTitle, weight: .semibold))
+                    .fontWidth(.expanded)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                Text("On the Mac, open System Settings, then General, then Sharing, and turn on Screen Sharing.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Add your Mac", action: onAdd)
+                    .buttonStyle(ProminentButtonStyle())
+                    .accessibilityIdentifier("addComputerButton")
+                    .padding(.top, 26)
             }
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .scrollDismissesKeyboard(.interactively)
-            // Stays above the keyboard, so connecting never needs a scroll first.
-            .safeAreaInset(edge: .bottom) {
-                Button(action: connect) {
-                    Text("Connect").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(.black)
-                .controlSize(.large)
-                .disabled(cleaned == nil || password.isEmpty)
-                .accessibilityIdentifier("connectButton")
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
-            }
-            .navigationTitle(isNew ? "Add computer" : "Edit computer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
-                        .disabled(cleaned == nil)
-                        .accessibilityIdentifier("saveButton")
-                }
-            }
+            .frame(maxWidth: 420)
         }
-        .tint(.cyan)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
-            portText = String(computer.port)
-            loadPassword()
-            if isNew { focus = .host } else if password.isEmpty { focus = .password }
-        }
-        .onChange(of: computer.signIn) { loadPassword() }
-    }
-
-    private func loadPassword() {
-        switch computer.savedAuthentication {
-        case .macAccount(_, let saved), .vncPassword(let saved): password = saved
-        case nil: password = ""
-        }
-    }
-
-    private func connect() {
-        guard let computer = cleaned, !password.isEmpty, storePassword(for: computer) else { return }
-        dismiss()
-        onConnect(computer, computer.signIn == .macAccount
-            ? .macAccount(username: computer.username, password: password)
-            : .vncPassword(password))
-    }
-
-    private func save() {
-        guard let computer = cleaned, storePassword(for: computer) else { return }
-        onSave(computer)
-        dismiss()
-    }
-
-    private func storePassword(for computer: SavedComputer) -> Bool {
-        do {
-            switch computer.signIn {
-            case .macAccount:
-                if rememberPassword, !password.isEmpty {
-                    try KeychainStore.save(
-                        macCredentials: MacCredentials(username: computer.username, password: password),
-                        for: computer.endpoint
-                    )
-                } else {
-                    KeychainStore.deleteMacCredentials(for: computer.endpoint)
-                }
-            case .vncPassword:
-                if rememberPassword, !password.isEmpty {
-                    try KeychainStore.save(password: password, for: computer.endpoint)
-                } else {
-                    KeychainStore.deletePassword(for: computer.endpoint)
-                }
-            }
-            return true
-        } catch {
-            saveError = "The password couldn’t be saved. Turn off Remember password to continue."
-            return false
+            guard !reduceMotion else { return progress = 1 }
+            withAnimation(.easeOut(duration: 1.1).delay(0.25)) { progress = 1 }
         }
     }
 }
