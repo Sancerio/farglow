@@ -59,6 +59,11 @@ struct RemoteDesktopView: View {
         .onChange(of: session.hasFrame, initial: true) { _, hasFrame in
             if hasFrame, !hasSeenGuide { showsGuide = true }
         }
+        .onChange(of: session.phase) { _, phase in
+            guard phase == .paused else { return }
+            keyboardActive = false
+            showsGuide = false
+        }
         .sheet(isPresented: $showsGuide, onDismiss: { hasSeenGuide = true }) {
             GestureGuide()
         }

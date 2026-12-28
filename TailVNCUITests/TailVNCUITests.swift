@@ -171,4 +171,40 @@ final class TailVNCUITests: XCTestCase {
         app.buttons["trackpadPanelButton"].tap()
         XCTAssertTrue(trackpad.waitForExistence(timeout: 3))
     }
+
+    func testFreeTimeEndsWithAnOfferAndFiveMoreMinutes() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ApplePersistenceIgnoreState", "YES", "-ui-testing", "-ui-testing-remote", "-hasSeenLaptopGuide", "YES",
+            "-free-time", "-free-time-nearly-over"
+        ]
+        app.launch()
+
+        let title = app.staticTexts["unlockTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["unlockButton"].isHittable)
+        XCTAssertTrue(app.buttons["restoreButton"].exists)
+        keepScreenshot("free-time-over")
+        app.buttons["extraTimeButton"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["keyboardToggleButton"].exists)
+    }
+
+    func testTheOfferIsReachableFromTheListOfComputers() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-ui-testing", "-free-time"]
+        app.launch()
+        app.buttons["addComputerButton"].tap()
+        XCTAssertTrue(app.textFields["hostField"].waitForExistence(timeout: 5))
+        fillIn(app, host: "example.test")
+
+        let freeTime = app.buttons["freeTimeButton"]
+        XCTAssertTrue(freeTime.waitForExistence(timeout: 5))
+        XCTAssertTrue(freeTime.label.contains("30 min"))
+        freeTime.tap()
+        XCTAssertTrue(app.staticTexts["unlockTitle"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["extraTimeButton"].exists)
+        app.buttons["closeUnlockButton"].tap()
+        XCTAssertTrue(app.staticTexts["unlockTitle"].waitForNonExistence(timeout: 5))
+    }
 }

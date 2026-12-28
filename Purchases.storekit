@@ -1,0 +1,24 @@
+{
+  "identifier" : "7C1D2A90",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "6D0A1B77",
+      "localizations" : [
+        {
+          "description" : "Use TailVNC without a daily limit",
+          "displayName" : "Lifetime license",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.sancerio.tailvnc.lifetime",
+      "referenceName" : "Lifetime license",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_locale" : "en_US", "_storefront" : "USA" },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

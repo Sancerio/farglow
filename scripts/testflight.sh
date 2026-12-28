@@ -31,6 +31,7 @@ xcodebuild -project TailVNC.xcodeproj -scheme TailVNC -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$build/TailVNC.xcarchive" \
   -allowProvisioningUpdates -authenticationKeyPath "$key" \
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) APP_STORE' \
   -quiet archive
 
 rm -rf "$work"

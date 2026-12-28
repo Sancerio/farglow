@@ -4,6 +4,7 @@ import Security
 enum KeychainStore {
     private static let vncPasswordService = "com.sancerio.tailvnc.vnc-password"
     private static let macAccountService = "com.sancerio.tailvnc.mac-account"
+    private static let freeTimeService = "com.sancerio.tailvnc.free-time"
 
     static func password(for endpoint: String) -> String? {
         guard let data = data(for: endpoint, service: vncPasswordService) else { return nil }
@@ -21,6 +22,12 @@ enum KeychainStore {
 
     static func save(macCredentials: MacCredentials, for endpoint: String) throws {
         try save(JSONEncoder().encode(macCredentials), for: endpoint, service: macAccountService)
+    }
+
+    static func freeTime() -> Data? { data(for: "today", service: freeTimeService) }
+
+    static func save(freeTime: Data) throws {
+        try save(freeTime, for: "today", service: freeTimeService)
     }
 
     static func deletePassword(for endpoint: String) {

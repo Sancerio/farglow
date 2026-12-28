@@ -9,6 +9,8 @@ final class RemoteSessionModel: ObservableObject {
         case connected
         /// The link dropped. The last picture stays up while a new link is made.
         case reconnecting
+        /// Today's free time is over. The last picture stays up.
+        case paused
         case failed(String)
     }
 
@@ -44,7 +46,7 @@ final class RemoteSessionModel: ObservableObject {
 
     var isSessionVisible: Bool {
         switch phase {
-        case .connecting, .connected, .reconnecting: return true
+        case .connecting, .connected, .reconnecting, .paused: return true
         case .idle, .failed: return false
         }
     }
@@ -175,7 +177,18 @@ final class RemoteSessionModel: ObservableObject {
         reconnectTask?.cancel()
         reconnectAttempt = 0
         if hasConnected { phase = .reconnecting }
+        UIApplication.shared.isIdleTimerDisabled = true
         openClient()
+    }
+
+    /// Lets go of the computer but keeps the picture, until `reconnect`.
+    func pause() {
+        guard hasConnected else { return }
+        reconnectTask?.cancel()
+        savePreview()
+        closeClient()
+        phase = .paused
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     // MARK: App lifecycle
@@ -195,13 +208,13 @@ final class RemoteSessionModel: ObservableObject {
 
     func enterForeground() {
         endBackgroundTask()
-        if isSessionVisible, client == nil { reconnect() }
+        if isSessionVisible, client == nil, phase != .paused { reconnect() }
     }
 
     private func suspend() {
         reconnectTask?.cancel()
         closeClient()
-        if hasConnected { phase = .reconnecting }
+        if hasConnected, phase != .paused { phase = .reconnecting }
     }
 
     private func endBackgroundTask() {
@@ -312,6 +325,7 @@ final class RemoteSessionModel: ObservableObject {
         frame = image
         hasFrame = true
         remoteSize = CGSize(width: 1_440, height: 900)
+        hasConnected = true
         phase = .connected
     }
 #endif

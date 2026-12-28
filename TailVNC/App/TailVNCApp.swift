@@ -8,7 +8,7 @@ struct TailVNCApp: App {
                 "savedComputers", "lastHost", "lastPort", "rememberPassword",
                 "authenticationMode", "lastMacUsername", "pointerMode", "hasSeenLaptopGuide",
                 "showsTrackpadPanel", "smoothScrolling", "scrollSpeed", "reverseScrolling",
-                "selectedComputer"
+                "selectedComputer", "freeTime"
             ] {
                 UserDefaults.standard.removeObject(forKey: key)
             }

@@ -49,11 +49,11 @@ No account, no cloud relay, no tracking, nothing to install on the Mac.
 
 ## Get it
 
-**TestFlight:** the public beta is waiting for Apple's review. The invite link will be
-here as soon as it's approved.
+**App Store:** coming soon. It will be free for 30 minutes of connected time a day, with a
+one-time purchase to remove the limit.
 
-**Now:** [build it with Xcode](#build-it-yourself) and run it on your own iPhone. It needs
-iOS 17 or newer.
+**From source:** [build it with Xcode](#build-it-yourself) and run it on your own iPhone. That's
+free and has no limit. It needs iOS 17 or newer.
 
 ## Set up your Mac
 
@@ -76,7 +76,8 @@ that uses only eight characters and can't unlock a locked Mac.
 
 ## Privacy and security
 
-TailVNC talks straight to your computer and to nothing else.
+TailVNC talks straight to your computer, and collects nothing about you. The full
+[privacy policy](PRIVACY.md) is short.
 
 <details>
 <summary><b>What is and isn't protected</b></summary>

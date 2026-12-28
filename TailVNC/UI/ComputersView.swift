@@ -5,6 +5,8 @@ import SwiftUI
 struct ComputersView: View {
     @ObservedObject var session: RemoteSessionModel
     @ObservedObject var store: ComputerStore
+    @ObservedObject var license: License
+    let onUnlock: () -> Void
     @StateObject private var previews: PreviewStore
     @StateObject private var monitor = HostMonitor()
     @AppStorage("selectedComputer") private var lastSelected = ""
@@ -13,7 +15,9 @@ struct ComputersView: View {
     @State private var editor: EditorRequest?
     @Environment(\.scenePhase) private var scenePhase
 
-    init(session: RemoteSessionModel, store: ComputerStore) {
+    init(session: RemoteSessionModel, store: ComputerStore, license: License, onUnlock: @escaping () -> Void) {
+        self.license = license
+        self.onUnlock = onUnlock
         self.session = session
         self.store = store
         _previews = StateObject(wrappedValue: PreviewStore(store.computers))
@@ -99,7 +103,7 @@ struct ComputersView: View {
         .sheet(item: $editor) { request in
             ComputerEditor(preview: previews[request.computer.id], computer: request.computer, isNew: request.isNew) { computer, authentication in
                 store.save(computer)
-                session.connect(to: computer, authentication: authentication)
+                start(computer, authentication)
             } onSave: { computer in
                 store.save(computer)
             } onDelete: { computer in
@@ -268,29 +272,50 @@ struct ComputersView: View {
     @ViewBuilder
     private var actions: some View {
         if let selected {
-            HStack(spacing: 12) {
-                if isConnecting {
-                    Button("Cancel") { session.disconnect() }
-                        .buttonStyle(QuietButtonStyle())
-                        .accessibilityIdentifier("cancelConnectionButton")
-                } else {
-                    Button(failure == nil ? "Connect" : "Try again") { connect(selected) }
-                        .buttonStyle(ProminentButtonStyle())
-                        .accessibilityIdentifier("connectToSelectedButton")
-                    Button { edit(selected) } label: {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.title3)
-                            .frame(width: 54, height: 54)
-                            .background(.white.opacity(0.12), in: Circle())
+            VStack(spacing: 6) {
+                HStack(spacing: 12) {
+                    if isConnecting {
+                        Button("Cancel") { session.disconnect() }
+                            .buttonStyle(QuietButtonStyle())
+                            .accessibilityIdentifier("cancelConnectionButton")
+                    } else {
+                        Button(failure == nil ? "Connect" : "Try again") { connect(selected) }
+                            .buttonStyle(ProminentButtonStyle())
+                            .accessibilityIdentifier("connectToSelectedButton")
+                        Button { edit(selected) } label: {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.title3)
+                                .frame(width: 54, height: 54)
+                                .background(.white.opacity(0.12), in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Edit \(selected.displayName)")
+                        .accessibilityIdentifier("editComputerButton")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Edit \(selected.displayName)")
-                    .accessibilityIdentifier("editComputerButton")
                 }
+                .frame(maxWidth: 420)
+                .animation(.snappy, value: isConnecting)
+                if license.isMetered { freeTimeButton }
             }
-            .frame(maxWidth: 420)
-            .animation(.snappy, value: isConnecting)
         }
+    }
+
+    private var freeTimeButton: some View {
+        Button(action: onUnlock) {
+            HStack(spacing: 6) {
+                Text(license.isOver ? "No free time left today" : "\(license.minutesLeft) min free today")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                Text("Unlock").fontWeight(.semibold)
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isConnecting ? 0 : 1)
+        .disabled(isConnecting)
+        .accessibilityIdentifier("freeTimeButton")
     }
 
     private var addButton: some View {
@@ -329,9 +354,22 @@ struct ComputersView: View {
         editor = EditorRequest(computer: computer, isNew: false)
     }
 
+    private func start(_ computer: SavedComputer, _ authentication: RFBAuthentication) {
+        license.refreshDay()
+        guard !license.isBlocked else {
+            // The editor has to be gone before another sheet can come up.
+            Task {
+                if editor != nil { try? await Task.sleep(for: .seconds(0.7)) }
+                onUnlock()
+            }
+            return
+        }
+        session.connect(to: computer, authentication: authentication)
+    }
+
     private func connect(_ computer: SavedComputer) {
         if let authentication = computer.savedAuthentication {
-            session.connect(to: computer, authentication: authentication)
+            start(computer, authentication)
         } else {
             edit(computer)
         }
