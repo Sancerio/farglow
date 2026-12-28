@@ -56,6 +56,7 @@
 		D4F752036551BDC3ECD29C2C /* ComputersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E41FB381B884CFCC33277087 /* ComputersView.swift */; };
 		D5CE75359423851BAE7CB030 /* RFBPixelFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E5AAC6A5190464ED2FAE27 /* RFBPixelFormat.swift */; };
 		E089D980F3110C3761422EE3 /* Purchases.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 0CD6D7C5A639CCA1566794EC /* Purchases.storekit */; };
+		E2FB3E2888385F088B4F854D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4476C51139BA2B96FEAEBE16 /* PrivacyInfo.xcprivacy */; };
 		E6C80B5499FA123DCCC1616E /* HostMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1481042DD879F5DD641708 /* HostMonitor.swift */; };
 		E7DAF7DAAC52FEFA4D37491D /* RFBClientIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D68A5BBEA57E8AEABE37CAAD /* RFBClientIntegrationTests.swift */; };
 		F7A16C96F5ACED9354188323 /* RemoteScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020919BE73F843D8B6EB6D0B /* RemoteScrollTests.swift */; };
@@ -102,6 +103,7 @@
 		3A507F567A40AE38336225BE /* DESTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DESTests.swift; sourceTree = "<group>"; };
 		3DA009595242F0E55CF1C2EC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		40487DBEF413991E21481D24 /* RFBFrameBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBFrameBuffer.swift; sourceTree = "<group>"; };
+		4476C51139BA2B96FEAEBE16 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4A7D4615B03F356BCA690120 /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
 		539E5DCED54B25AA3AE074AE /* RemoteScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteScroll.swift; sourceTree = "<group>"; };
 		5A2230257CED4C431DC34CFB /* RemoteCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCanvasView.swift; sourceTree = "<group>"; };
@@ -242,6 +244,7 @@
 				8261A8BD0BC17D18F88850D6 /* Assets.xcassets */,
 				11CFDA5F5D92E1B6F4D1CBFF /* BridgingHeader.h */,
 				3DA009595242F0E55CF1C2EC /* Info.plist */,
+				4476C51139BA2B96FEAEBE16 /* PrivacyInfo.xcprivacy */,
 				8FBA90D25246D993520E4615 /* App */,
 				CFF0009E5B566A7C8FFB377F /* Core */,
 				8DC924D5928D72EEC390F2F0 /* UI */,
@@ -384,6 +387,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7056256A5976FF07EE24B483 /* Assets.xcassets in Resources */,
+				E2FB3E2888385F088B4F854D /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,7 +519,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -619,7 +623,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_NS_ASSERTIONS = NO;
