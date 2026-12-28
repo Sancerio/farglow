@@ -44,7 +44,9 @@ struct ComputersView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let isWide = geometry.size.width > geometry.size.height
+            // The keyboard of a sheet on top counts as a safe area, so add it back.
+            let insets = geometry.safeAreaInsets
+            let isWide = geometry.size.width > geometry.size.height + insets.top + insets.bottom
             ZStack {
                 room
                 if store.computers.isEmpty {
@@ -195,7 +197,7 @@ struct ComputersView: View {
             }
             .onEnded { value in
                 guard abs(value.translation.width) > abs(value.translation.height),
-                      abs(value.predictedEndTranslation.width) > page * 0.35 else { return }
+                      abs(value.predictedEndTranslation.width) > min(page * 0.35, 200) else { return }
                 let next = current + (value.translation.width < 0 ? 1 : -1)
                 guard store.computers.indices.contains(next) else { return }
                 withAnimation(.snappy(duration: 0.38)) { selection = store.computers[next].id }

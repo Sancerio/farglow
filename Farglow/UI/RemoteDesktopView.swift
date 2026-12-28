@@ -15,7 +15,10 @@ struct RemoteDesktopView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let isLandscape = geometry.size.width > geometry.size.height
+            // The keyboard counts as a safe area. On an upright iPad it leaves a space
+            // that is wider than it is tall, which is not the same as turning it.
+            let insets = geometry.safeAreaInsets
+            let isLandscape = geometry.size.width > geometry.size.height + insets.top + insets.bottom
             // Upright, the phone works like a laptop: the screen above, the trackpad
             // below, and the keyboard under both. Sideways, the screen gets it all.
             let isLaptop = showsTrackpadPanel && !isLandscape
