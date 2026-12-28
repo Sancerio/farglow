@@ -62,7 +62,9 @@ final class TailVNCUITests: XCTestCase {
 
         let collapse = app.buttons["collapseControlsButton"]
         XCTAssertTrue(collapse.waitForExistence(timeout: 5))
-        app.buttons["moreMenu"].tap()
+        // By position: on iOS 18 the test runner reports menu buttons as untappable,
+        // though a touch there opens the menu.
+        app.buttons["moreMenu"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let disconnect = app.buttons["Disconnect"]
         // Menus only build the rows that are on screen.
         XCTAssertTrue(disconnect.waitForExistence(timeout: 3))
