@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-TailVNC is pre-release software. Security fixes are applied to the latest
+Farglow is pre-release software. Security fixes are applied to the latest
 version on the default branch.
 
 ## Reporting a vulnerability
@@ -13,7 +13,7 @@ reporting feature for this repository.
 
 ## Security boundaries
 
-TailVNC intentionally does not provide a relay, identity service, or encrypted
+Farglow intentionally does not provide a relay, identity service, or encrypted
 VNC transport. Classic VNC framebuffer traffic is unencrypted. Users must
 provide a trusted encrypted path such as Tailscale, WireGuard, or SSH and must
 not expose the server's VNC port to the public internet.
