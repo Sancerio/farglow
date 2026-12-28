@@ -16,19 +16,28 @@ TailVNC is an early MVP. It currently targets the smallest useful feature set:
 - standard VNC challenge-response authentication as a legacy fallback
 - ZRLE and Zlib compressed updates from macOS, Tight/JPEG from servers that offer
   it, and a raw fallback
-- two pointer modes: **trackpad** (slide to move the pointer, tap to click) and
-  **touch** (tap where you want to click)
-- right-click, drag, momentum scrolling, pinch zoom, and a one-tap zoom that
-  follows the pointer
+- a laptop layout in portrait: the Mac's screen on top, a trackpad below with
+  click buttons and a one-finger scroll strip
+- full-screen landscape with a small toolbar that folds away, and a choice of
+  **trackpad** (slide to move the pointer) or **touch** (tap where you want to click)
+- pixel-precise scrolling with momentum on Macs, and wheel clicks elsewhere
+- right-click, drag, pinch zoom, three-finger swipes for Mission Control and
+  Spaces, and a one-tap zoom that follows the pointer
 - a key row with sticky ⌘ ⌥ ⌃ ⇧, arrows, and function keys, plus a shortcuts menu
 - hardware keyboard shortcuts
-- a list of saved computers, with passwords kept in the iOS Keychain
+- saved computers with a picture of their last screen, and passwords kept in the
+  iOS Keychain
 - automatic reconnection after a dropped network or a trip to another app
 - direct host, MagicDNS name, or IP address connections
 
 macOS Screen Sharing has no Tight encoder. A client that offers only Tight receives
 uncompressed pixels, so TailVNC asks Apple servers for ZRLE. The Low data mode also
 drops to 15-bit color on Macs, because Apple ignores the Tight quality hints.
+
+A VNC wheel click moves a Mac by a single pixel. TailVNC instead sends the scroll
+message Apple's own viewer uses (type 23), which carries exact distances and
+momentum. Apple does not document it, so **Scrolling → Mac trackpad scrolling**
+turns it off if a Mac does not respond.
 
 ## Threat model
 
@@ -44,6 +53,10 @@ bytes and cannot log in to a locked macOS account. TailVNC stores remembered
 credentials with
 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; it does not sync the
 credentials through iCloud.
+
+The picture on each computer's card is the last screen you saw. It is stored in
+the app's caches, unreadable while the phone is locked, and deleted with the
+computer.
 
 See [SECURITY.md](SECURITY.md) for the security policy and current limitations.
 
@@ -114,10 +127,14 @@ TestFlight builds expire after 90 days.
 - `ZRLEDecoder` handles the compressed rectangles macOS sends.
 - `RFBFrameBuffer` applies raw and decoded rectangles and emits RGBA `CGImage`
   frames.
-- `RemoteCanvasView` draws the remote screen and turns gestures into input.
+- `TouchInterpreter` turns raw touches into taps, slides, holds, scrolls, and
+  pinches, and `TouchSurfaceView` feeds it from the picture and the trackpad.
+- `ScrollMotion` turns finger movement into smooth steps with momentum.
+- `RemoteCanvasView` draws the remote screen and turns those actions into input.
 - `RemoteSessionModel` owns the session, including reconnection.
 - SwiftUI views provide the computer list and remote controls.
-- `KeychainStore` is the only persistence layer for credentials.
+- `KeychainStore` is the only persistence layer for credentials, and
+  `ScreenPreview` keeps the last picture of each computer.
 
 ## Roadmap
 

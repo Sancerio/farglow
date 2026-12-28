@@ -8,7 +8,7 @@ final class TailVNCUITests: XCTestCase {
     private func launch(remote: Bool) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-ui-testing"]
-        if remote { app.launchArguments += ["-ui-testing-remote", "-hasSeenGestureGuide", "YES"] }
+        if remote { app.launchArguments += ["-ui-testing-remote", "-hasSeenLaptopGuide", "YES"] }
         app.launch()
         return app
     }
@@ -42,7 +42,8 @@ final class TailVNCUITests: XCTestCase {
         let zoom = app.buttons["zoomButton"]
         XCTAssertEqual(zoom.label, "Zoom in")
 
-        viewport.pinch(withScale: 2, velocity: 1)
+        // The simulated fingers start 6 points apart, so a real pinch is a large scale.
+        viewport.pinch(withScale: 12, velocity: 12)
         XCTAssertTrue(zoom.wait(for: \.label, toEqual: "Fit screen", timeout: 3))
         zoom.tap()
         XCTAssertTrue(zoom.wait(for: \.label, toEqual: "Zoom in", timeout: 3))
@@ -62,5 +63,18 @@ final class TailVNCUITests: XCTestCase {
 
         app.buttons["hideKeyboardButton"].tap()
         XCTAssertTrue(keyboard.waitForExistence(timeout: 3))
+    }
+
+    func testTrackpadPanelHidesAndReturns() {
+        let app = launch(remote: true)
+
+        let trackpad = app.otherElements["trackpad"]
+        XCTAssertTrue(trackpad.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["pointerModeButton"].exists)
+        app.buttons["trackpadPanelButton"].tap()
+        XCTAssertTrue(app.buttons["pointerModeButton"].waitForExistence(timeout: 3))
+        XCTAssertFalse(trackpad.exists)
+        app.buttons["trackpadPanelButton"].tap()
+        XCTAssertTrue(trackpad.waitForExistence(timeout: 3))
     }
 }

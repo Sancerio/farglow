@@ -4,24 +4,35 @@ struct RemoteDesktopView: View {
     @ObservedObject var session: RemoteSessionModel
     @StateObject private var canvas = CanvasController()
     @AppStorage("pointerMode") private var pointerMode = PointerMode.trackpad
+    @AppStorage("showsTrackpadPanel") private var showsTrackpadPanel = true
     @AppStorage("reverseScrolling") private var reverseScrolling = false
-    @AppStorage("hasSeenGestureGuide") private var hasSeenGestureGuide = false
+    @AppStorage("smoothScrolling") private var smoothScrolling = true
+    @AppStorage("scrollSpeed") private var scrollSpeed = ScrollSpeed.normal
+    @AppStorage("hasSeenLaptopGuide") private var hasSeenGuide = false
     @State private var keyboardActive = false
-    @State private var showsGestureGuide = false
+    @State private var showsGuide = false
+    @State private var controlsCollapsed = false
 
     var body: some View {
         GeometryReader { geometry in
             let isLandscape = geometry.size.width > geometry.size.height
-            // The controls sit beside the picture, never on top of it.
-            let layout = isLandscape
-                ? AnyLayout(HStackLayout(spacing: 0))
-                : AnyLayout(VStackLayout(spacing: 0))
-
-            layout {
-                screen(isLandscape: isLandscape)
-                if session.hasFrame, !keyboardActive {
-                    controls(isLandscape: isLandscape)
+            // Upright, the phone works like a laptop: the screen above, and the
+            // trackpad or the keyboard below. Sideways, the screen gets it all.
+            let isLaptop = showsTrackpadPanel && !isLandscape
+            let hasPanel = isLaptop && !keyboardActive
+            VStack(spacing: 0) {
+                screen(isLandscape: isLandscape, isLaptop: isLaptop)
+                if session.hasFrame, !isLandscape, !keyboardActive {
+                    dock(hasPanel: hasPanel)
+                    if hasPanel {
+                        TrackpadPanel(controller: canvas)
+                            .frame(height: min(geometry.size.height * 0.42, 400))
+                            .transition(.move(edge: .bottom))
+                    }
                 }
+            }
+            .overlay(alignment: .trailing) {
+                if session.hasFrame, isLandscape, !keyboardActive { sideDock }
             }
         }
         .background(Color.black.ignoresSafeArea())
@@ -35,25 +46,33 @@ struct RemoteDesktopView: View {
                 .accessibilityHidden(true)
         }
         .persistentSystemOverlays(.hidden)
+        // A slide that starts at an edge belongs to the Mac first.
+        .defersSystemGestures(on: .all)
         .statusBarHidden()
         .onChange(of: session.hasFrame, initial: true) { _, hasFrame in
-            if hasFrame, !hasSeenGestureGuide { showsGestureGuide = true }
+            if hasFrame, !hasSeenGuide { showsGuide = true }
         }
-        .sheet(isPresented: $showsGestureGuide, onDismiss: { hasSeenGestureGuide = true }) {
-            GestureGuide(pointerMode: $pointerMode)
+        .sheet(isPresented: $showsGuide, onDismiss: { hasSeenGuide = true }) {
+            GestureGuide()
         }
     }
 
     @ViewBuilder
-    private func screen(isLandscape: Bool) -> some View {
+    private func screen(isLandscape: Bool, isLaptop: Bool) -> some View {
         if session.hasFrame {
             RemoteCanvas(
                 session: session,
                 controller: canvas,
-                pointerMode: pointerMode,
-                reverseScrolling: reverseScrolling
+                settings: InputSettings(
+                    // With a trackpad below, the picture itself can be touched.
+                    pointerMode: isLaptop ? .touch : pointerMode,
+                    isLaptop: isLaptop,
+                    reverseScrolling: reverseScrolling,
+                    smoothScrolling: smoothScrolling,
+                    scrollSpeed: scrollSpeed
+                )
             )
-            .ignoresSafeArea(.container, edges: isLandscape ? [.vertical, .leading] : [.top, .leading])
+            .ignoresSafeArea(.container, edges: isLandscape ? .all : [.top, .horizontal])
             .overlay(alignment: .top) {
                 if session.phase == .reconnecting { reconnectingBanner }
             }
@@ -105,51 +124,88 @@ struct RemoteDesktopView: View {
         }
     }
 
-    private func controls(isLandscape: Bool) -> some View {
-        let layout = isLandscape
-            ? AnyLayout(VStackLayout(spacing: 0))
-            : AnyLayout(HStackLayout(spacing: 0))
+    // MARK: Controls
 
-        return layout {
-            control("Keyboard", systemImage: "keyboard") { keyboardActive = true }
-                .accessibilityIdentifier("keyboardToggleButton")
-
+    /// The row between the screen and the trackpad.
+    private func dock(hasPanel: Bool) -> some View {
+        HStack(spacing: 0) {
+            keyboardButton
             control(
-                pointerMode == .trackpad ? "Trackpad mode" : "Touch mode",
-                systemImage: pointerMode == .trackpad ? "cursorarrow" : "hand.point.up.left"
+                hasPanel ? "Hide trackpad" : "Show trackpad",
+                systemImage: hasPanel ? "rectangle.bottomhalf.inset.filled" : "rectangle.bottomhalf.filled"
             ) {
-                pointerMode = pointerMode == .trackpad ? .touch : .trackpad
+                withAnimation(.snappy) { showsTrackpadPanel.toggle() }
             }
-            .accessibilityHint("Switches between trackpad and touch")
-            .accessibilityIdentifier("pointerModeButton")
-
-            control(
-                canvas.isZoomed ? "Fit screen" : "Zoom in",
-                systemImage: canvas.isZoomed ? "arrow.down.right.and.arrow.up.left" : "plus.magnifyingglass"
-            ) {
-                canvas.toggleZoom()
-            }
-            .accessibilityIdentifier("zoomButton")
-
-            Menu { shortcuts } label: { controlLabel("command") }
-                .accessibilityLabel("Shortcuts")
-                .accessibilityIdentifier("shortcutsMenu")
-
-            Menu { moreMenu } label: { controlLabel("ellipsis") }
-                .accessibilityLabel("More")
-                .accessibilityIdentifier("moreMenu")
+            .accessibilityIdentifier("trackpadPanelButton")
+            if !hasPanel { pointerModeButton }
+            zoomButton
+            menus
         }
-        .menuOrder(.fixed)
-        .buttonStyle(.plain)
-        .foregroundStyle(.white)
-        .frame(
-            maxWidth: isLandscape ? 56 : 480,
-            maxHeight: isLandscape ? 360 : 52
-        )
-        .frame(
-            maxWidth: isLandscape ? nil : .infinity,
-            maxHeight: isLandscape ? .infinity : nil
-        )
+        .controlStyle()
+        .frame(maxWidth: 480)
+        .frame(height: 52)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Floats over the picture sideways, and folds away to a single button.
+    private var sideDock: some View {
+        VStack(spacing: 0) {
+            if !controlsCollapsed {
+                keyboardButton
+                pointerModeButton
+                zoomButton
+                menus
+            }
+            control(
+                controlsCollapsed ? "Show controls" : "Hide controls",
+                systemImage: controlsCollapsed ? "chevron.left" : "chevron.right"
+            ) {
+                withAnimation(.snappy) { controlsCollapsed.toggle() }
+            }
+            .accessibilityIdentifier("collapseControlsButton")
+        }
+        .controlStyle()
+        .frame(width: 48, height: controlsCollapsed ? 48 : 288)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
+        .opacity(controlsCollapsed ? 0.6 : 1)
+        .padding(.trailing, 6)
+    }
+
+    private var keyboardButton: some View {
+        control("Keyboard", systemImage: "keyboard") { keyboardActive = true }
+            .accessibilityIdentifier("keyboardToggleButton")
+    }
+
+    private var pointerModeButton: some View {
+        control(
+            pointerMode == .trackpad ? "Trackpad mode" : "Touch mode",
+            systemImage: pointerMode == .trackpad ? "cursorarrow" : "hand.point.up.left"
+        ) {
+            pointerMode = pointerMode == .trackpad ? .touch : .trackpad
+        }
+        .accessibilityHint("Switches between trackpad and touch")
+        .accessibilityIdentifier("pointerModeButton")
+    }
+
+    private var zoomButton: some View {
+        control(
+            canvas.isZoomed ? "Fit screen" : "Zoom in",
+            systemImage: canvas.isZoomed ? "arrow.down.right.and.arrow.up.left" : "plus.magnifyingglass"
+        ) {
+            canvas.toggleZoom()
+        }
+        .accessibilityIdentifier("zoomButton")
+    }
+
+    @ViewBuilder
+    private var menus: some View {
+        Menu { shortcuts } label: { controlLabel("command") }
+            .accessibilityLabel("Shortcuts")
+            .accessibilityIdentifier("shortcutsMenu")
+        Menu { moreMenu } label: { controlLabel("ellipsis") }
+            .accessibilityLabel("More")
+            .accessibilityIdentifier("moreMenu")
     }
 
     private func control(
@@ -222,9 +278,19 @@ struct RemoteDesktopView: View {
             }
         }
         Section {
-            Toggle("Reverse scrolling", systemImage: "arrow.up.arrow.down", isOn: $reverseScrolling)
+            Menu("Scrolling", systemImage: "arrow.up.and.down") {
+                Picker("Speed", selection: $scrollSpeed) {
+                    ForEach(ScrollSpeed.allCases) { Text($0.title).tag($0) }
+                }
+                Toggle("Reverse direction", isOn: $reverseScrolling)
+                Toggle(isOn: $smoothScrolling) {
+                    Text("Mac trackpad scrolling")
+                    Text("Turn off if scrolling does nothing")
+                }
+            }
+            .accessibilityIdentifier("scrollingMenu")
             Button("Refresh screen", systemImage: "arrow.clockwise") { session.refreshScreen() }
-            Button("Gestures", systemImage: "hand.draw") { showsGestureGuide = true }
+            Button("Gestures", systemImage: "hand.draw") { showsGuide = true }
         }
         Section {
             Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { close() }
@@ -238,43 +304,42 @@ struct RemoteDesktopView: View {
     }
 }
 
+private extension View {
+    func controlStyle() -> some View {
+        menuOrder(.fixed).buttonStyle(.plain).foregroundStyle(.white)
+    }
+}
+
 private struct GestureGuide: View {
-    @Binding var pointerMode: PointerMode
     @Environment(\.dismiss) private var dismiss
 
-    private var rows: [(String, String, String)] {
-        let common = [
-            ("hand.tap", "Tap with two fingers", "Right-click"),
-            ("hand.draw", "Hold, then move", "Drag or select"),
-            ("arrow.up.and.down", "Slide two fingers", "Scroll"),
-            ("arrow.up.left.and.arrow.down.right", "Pinch", "Zoom")
-        ]
-        return pointerMode == .trackpad
-            ? [("cursorarrow.motionlines", "Slide one finger", "Move the pointer"),
-               ("cursorarrow.click", "Tap anywhere", "Click at the pointer")] + common
-            : [("cursorarrow.click", "Tap", "Click where you tap"),
-               ("hand.point.up.left", "Slide one finger", "Scroll, or move around when zoomed in")] + common
-    }
+    private typealias Row = (symbol: String, gesture: String, result: String)
+    private let trackpad: [Row] = [
+        ("cursorarrow.motionlines", "Slide one finger", "Move the pointer"),
+        ("cursorarrow.click", "Tap", "Click"),
+        ("arrow.up.and.down", "Slide on the right edge", "Scroll with one thumb")
+    ]
+    private let picture: [Row] = [
+        ("hand.tap", "Tap", "Click there"),
+        ("hand.draw", "Slide one finger", "Scroll, or move around when zoomed in")
+    ]
+    private let everywhere: [Row] = [
+        ("arrow.up.and.down", "Slide two fingers", "Scroll"),
+        ("hand.tap", "Tap with two fingers", "Right-click"),
+        ("hand.draw", "Hold, then move", "Drag or select"),
+        ("arrow.up.left.and.arrow.down.right", "Pinch", "Zoom"),
+        ("rectangle.3.group", "Swipe three fingers up", "Mission Control"),
+        ("arrow.left.and.right", "Swipe three fingers sideways", "Switch desktops")
+    ]
 
     var body: some View {
         NavigationStack {
             List {
-                Picker("Pointer", selection: $pointerMode) {
-                    Text("Trackpad").tag(PointerMode.trackpad)
-                    Text("Touch").tag(PointerMode.touch)
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-
-                Section {
-                    ForEach(rows, id: \.1) { symbol, gesture, result in
-                        LabeledContent {
-                            Text(result).multilineTextAlignment(.trailing)
-                        } label: {
-                            Label(gesture, systemImage: symbol)
-                        }
-                    }
+                section("On the trackpad", trackpad)
+                section("On the picture", picture)
+                section("On both", everywhere)
+                Section {} footer: {
+                    Text("Turn the phone sideways for a full-size picture. There, the pointer button chooses whether the picture acts as a trackpad or is touched directly.")
                 }
             }
             .navigationTitle("Gestures")
@@ -288,5 +353,17 @@ private struct GestureGuide: View {
         }
         .tint(.cyan)
         .presentationDetents([.medium, .large])
+    }
+
+    private func section(_ title: String, _ rows: [Row]) -> some View {
+        Section(title) {
+            ForEach(rows, id: \.gesture) { row in
+                LabeledContent {
+                    Text(row.result).multilineTextAlignment(.trailing)
+                } label: {
+                    Label(row.gesture, systemImage: row.symbol)
+                }
+            }
+        }
     }
 }

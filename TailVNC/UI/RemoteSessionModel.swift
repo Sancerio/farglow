@@ -30,6 +30,7 @@ final class RemoteSessionModel: ObservableObject {
     private var authentication: RFBAuthentication?
     private var hasConnected = false
     private var reconnectAttempt = 0
+    private var wheelRemainder: CGPoint = .zero
     private var reconnectTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private static let maximumReconnectAttempts = 6
@@ -63,11 +64,18 @@ final class RemoteSessionModel: ObservableObject {
         phase = .idle
     }
 
+    /// The last picture, shown for this computer in the list.
+    private func savePreview() {
+        guard let frame, let computer else { return }
+        ScreenPreview.save(frame, for: computer.id)
+    }
+
     func dismissError() {
         if case .failed = phase { phase = .idle }
     }
 
     private func endSession() {
+        savePreview()
         closeClient()
         reconnectTask?.cancel()
         reconnectTask = nil
@@ -172,6 +180,7 @@ final class RemoteSessionModel: ObservableObject {
     /// Holds the connection for the short grace period iOS allows, so checking
     /// another app does not interrupt the session.
     func enterBackground() {
+        savePreview()
         guard isSessionVisible, authentication != nil, backgroundTask == .invalid else { return }
         backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
             MainActor.assumeIsolated {
@@ -205,6 +214,10 @@ final class RemoteSessionModel: ObservableObject {
         client?.sendPointer(x: x, y: y, buttonMask: buttons)
     }
 
+    func pressButtons(_ buttons: UInt8, at point: CGPoint) {
+        withModifiers { movePointer(to: point, buttons: buttons) }
+    }
+
     func click(at point: CGPoint, button: UInt8) {
         withModifiers {
             movePointer(to: point)
@@ -213,9 +226,29 @@ final class RemoteSessionModel: ObservableObject {
         }
     }
 
-    func scroll(vertical: Int, horizontal: Int, at point: CGPoint) {
+    /// `smooth` uses the Mac's trackpad events; otherwise, or on other computers,
+    /// this falls back to wheel clicks.
+    func scroll(_ scroll: RemoteScroll, at point: CGPoint, smooth: Bool) {
+        guard let client else { return }
         let (x, y) = wirePoint(point)
-        client?.sendScroll(vertical: vertical, horizontal: horizontal, x: x, y: y)
+        if smooth, client.supportsTrackpadScrolling {
+            client.sendTrackpadScroll(scroll, x: x, y: y)
+            return
+        }
+        // A click is one pixel on a Mac and usually three lines elsewhere.
+        let pixelsPerClick: CGFloat = client.supportsTrackpadScrolling ? 1 : 48
+        wheelRemainder.x += CGFloat(scroll.x) / pixelsPerClick
+        wheelRemainder.y += CGFloat(scroll.y) / pixelsPerClick
+        let horizontal = Int(wheelRemainder.x), vertical = Int(wheelRemainder.y)
+        wheelRemainder.x -= CGFloat(horizontal)
+        wheelRemainder.y -= CGFloat(vertical)
+        client.sendScroll(
+            vertical: min(max(vertical, -60), 60),
+            horizontal: min(max(horizontal, -60), 60),
+            x: x,
+            y: y
+        )
+        if scroll.phase == .ended || scroll.momentum == .ended { wheelRemainder = .zero }
     }
 
     func sendText(_ text: String) {

@@ -162,6 +162,13 @@ final class RFBClient: @unchecked Sendable {
         }
     }
 
+    /// Whether the other end understands Apple's trackpad scroll message.
+    var supportsTrackpadScrolling: Bool { isAppleServer }
+
+    func sendTrackpadScroll(_ scroll: RemoteScroll, x: UInt16, y: UInt16) {
+        enqueueInputMessage(scroll.appleMessage(x: x, y: y))
+    }
+
     func sendKey(_ keysym: UInt32) {
         sendKeyEvent(keysym, isDown: true)
         sendKeyEvent(keysym, isDown: false)

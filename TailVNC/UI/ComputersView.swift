@@ -5,6 +5,7 @@ struct ComputersView: View {
     @ObservedObject var store: ComputerStore
     @State private var editor: EditorRequest?
     @State private var computerToDelete: SavedComputer?
+    @State private var previewVersion = 0
 
     private struct EditorRequest: Identifiable {
         let id = UUID()
@@ -67,81 +68,101 @@ struct ComputersView: View {
     }
 
     private var list: some View {
-        List {
-            if case .failed(let message) = session.phase {
-                errorSection(message)
-            }
-            Section {
-                ForEach(store.computers) { computer in
-                    row(computer)
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300, maximum: 520), spacing: 20)], spacing: 20) {
+                if case .failed(let message) = session.phase {
+                    errorCard(message)
                 }
+                ForEach(store.computers) { card($0) }
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ScreenPreview.didChange)) { _ in
+            previewVersion += 1
         }
     }
 
-    private func errorSection(_ message: String) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                Label {
-                    Text(message).fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-                .accessibilityIdentifier("connectionError")
-                HStack {
-                    if let failed = session.computer.flatMap({ last in
-                        store.computers.first { $0.id == last.id }
-                    }) {
-                        Button("Try again") { connect(failed) }
-                        Button("Edit") { edit(failed) }
-                    }
-                    Spacer()
-                    Button("Dismiss") { session.dismissError() }
-                }
-                .buttonStyle(.bordered)
+    private func errorCard(_ message: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(message).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }
-            .font(.subheadline)
-            .padding(.vertical, 4)
+            .accessibilityIdentifier("connectionError")
+            HStack {
+                if let failed = session.computer.flatMap({ last in
+                    store.computers.first { $0.id == last.id }
+                }) {
+                    Button("Try again") { connect(failed) }
+                    Button("Edit") { edit(failed) }
+                }
+                Spacer()
+                Button("Dismiss") { session.dismissError() }
+            }
+            .buttonStyle(.bordered)
         }
+        .font(.subheadline)
+        .padding(16)
+        .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 20))
     }
 
-    private func row(_ computer: SavedComputer) -> some View {
-        HStack(spacing: 14) {
+    /// The computer's screen as it was last time, so it is recognized at a glance.
+    private func card(_ computer: SavedComputer) -> some View {
+        VStack(spacing: 0) {
             Button { connect(computer) } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "desktopcomputer")
-                        .font(.title2)
-                        .foregroundStyle(.cyan)
-                        .frame(width: 36)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(computer.displayName)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(detail(computer))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .accessibilityIdentifier("computer-\(computer.displayName)")
-
-            Button { edit(computer) } label: {
-                Image(systemName: "info.circle")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
+                Color(white: 0.08)
+                    .aspectRatio(16 / 10, contentMode: .fit)
+                    .overlay { preview(computer) }
+                    .clipped()
                     .contentShape(Rectangle())
             }
-            .foregroundStyle(.cyan)
-            .accessibilityLabel("Edit \(computer.displayName)")
+            .accessibilityLabel("Connect to \(computer.displayName)")
+            .accessibilityIdentifier("computer-\(computer.displayName)")
+
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(computer.displayName).font(.headline)
+                    Text(detail(computer)).font(.subheadline).foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                Spacer(minLength: 0)
+                Menu {
+                    Button("Edit", systemImage: "pencil") { edit(computer) }
+                    Button("Delete", systemImage: "trash", role: .destructive) { computerToDelete = computer }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("Options for \(computer.displayName)")
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 6)
+            .padding(.vertical, 8)
         }
         .buttonStyle(.plain)
-        .padding(.vertical, 4)
-        .swipeActions {
-            Button("Delete", systemImage: "trash") { computerToDelete = computer }
-                .tint(.red)
+        .background(Color(white: 0.13))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.08)))
+    }
+
+    @ViewBuilder
+    private func preview(_ computer: SavedComputer) -> some View {
+        // Read here so the placeholder also redraws once a picture is saved.
+        let version = previewVersion
+        if let image = ScreenPreview.load(for: computer.id) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .id(version)
+        } else {
+            Image(systemName: "desktopcomputer")
+                .font(.system(size: 52, weight: .light))
+                .foregroundStyle(.cyan)
         }
     }
 
@@ -280,6 +301,7 @@ private struct ComputerEditor: View {
                 .accessibilityIdentifier("connectButton")
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
+                .background(.bar)
             }
             .navigationTitle(isNew ? "Add computer" : "Edit computer")
             .navigationBarTitleDisplayMode(.inline)

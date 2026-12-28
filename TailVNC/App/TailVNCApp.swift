@@ -6,7 +6,8 @@ struct TailVNCApp: App {
         if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
             for key in [
                 "savedComputers", "lastHost", "lastPort", "rememberPassword",
-                "authenticationMode", "lastMacUsername", "pointerMode", "hasSeenGestureGuide"
+                "authenticationMode", "lastMacUsername", "pointerMode", "hasSeenLaptopGuide",
+                "showsTrackpadPanel", "smoothScrolling", "scrollSpeed", "reverseScrolling"
             ] {
                 UserDefaults.standard.removeObject(forKey: key)
             }

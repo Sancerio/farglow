@@ -8,44 +8,68 @@ enum PointerMode: String {
     case touch
 }
 
-/// Lets SwiftUI controls drive the UIKit canvas.
+struct InputSettings: Equatable {
+    /// How the picture itself reacts to fingers.
+    var pointerMode = PointerMode.trackpad
+    /// Whether the trackpad has its own place below the picture.
+    var isLaptop = false
+    var reverseScrolling = false
+    var smoothScrolling = true
+    var scrollSpeed = ScrollSpeed.normal
+}
+
+enum ScrollSpeed: String, CaseIterable, Identifiable {
+    case slow, normal, fast
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+    var factor: CGFloat {
+        switch self {
+        case .slow: return 0.5
+        case .normal: return 1
+        case .fast: return 1.8
+        }
+    }
+}
+
+/// Lets SwiftUI controls and the trackpad panel drive the UIKit canvas.
 @MainActor
 final class CanvasController: ObservableObject {
     @Published fileprivate(set) var isZoomed = false
     fileprivate weak var view: RemoteCanvasView?
 
     func toggleZoom() { view?.toggleZoom() }
+    /// Carries out a gesture made on the trackpad panel.
+    func perform(_ action: TouchAction) { view?.perform(action, on: .trackpad, isPanel: true) }
+    func touchedDown() { view?.stopMotion() }
+    func setButton(_ button: UInt8, isDown: Bool) { view?.setButton(button, isDown: isDown) }
 }
 
 struct RemoteCanvas: UIViewRepresentable {
     let session: RemoteSessionModel
     let controller: CanvasController
-    let pointerMode: PointerMode
-    let reverseScrolling: Bool
+    let settings: InputSettings
 
     func makeUIView(context: Context) -> RemoteCanvasView {
         let view = RemoteCanvasView(session: session, controller: controller)
-        view.pointerMode = pointerMode
-        view.reverseScrolling = reverseScrolling
+        view.settings = settings
         return view
     }
 
     func updateUIView(_ view: RemoteCanvasView, context: Context) {
-        view.pointerMode = pointerMode
-        view.reverseScrolling = reverseScrolling
+        view.settings = settings
     }
 }
 
-/// Draws the remote screen and turns touches into pointer events.
-final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
-    var pointerMode: PointerMode = .trackpad {
+/// Draws the remote screen and carries out gestures made on it or on the panel.
+final class RemoteCanvasView: TouchSurfaceView {
+    var settings = InputSettings() {
         didSet {
-            guard pointerMode != oldValue else { return }
+            guard settings.pointerMode != oldValue.pointerMode else { return }
             layoutScreen()
-            if pointerMode == .trackpad { revealPointer() }
+            if settings.pointerMode == .trackpad { revealPointer() }
         }
     }
-    var reverseScrolling = false
 
     private let session: RemoteSessionModel
     private let controller: CanvasController
@@ -58,26 +82,20 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
     private var laidOutRemoteSize: CGSize = .zero
     private var laidOutBounds: CGSize = .zero
 
-    private enum TwoFingerIntent { case undecided, scroll, zoom }
-    private var twoFingerIntent: TwoFingerIntent = .undecided
     private var pinchStartScale: CGFloat = 1
     private var pinchStartOffset: CGSize = .zero
     private var pinchAnchor: CGPoint = .zero
-    private var panStartOffset: CGSize = .zero
-    private var oneFingerScrolls = false
-    private var lastTranslation: CGPoint = .zero
+    private var pinchPanelOffset: CGPoint = .zero
+    private var slideScrolls = false
+    /// The hold began on the black area beside the picture.
+    private var holdMissed = false
+    private var scroll = ScrollMotion()
     private var scrollPoint: CGPoint = .zero
-    private var scrollRemainder: CGPoint = .zero
-    private var scrollVelocity: CGPoint = .zero
-    private var momentumLink: CADisplayLink?
-    private var isDragging = false
-    private var holdStart: CGPoint = .zero
-    private var holdLast: CGPoint = .zero
+    private var panVelocity: CGPoint = .zero
+    private var motionLink: CADisplayLink?
+    private var heldButtons: UInt8 = 0
     private var lastTap: (time: CFTimeInterval, location: CGPoint, remote: CGPoint)?
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
-
-    /// Finger travel, in points, for one step of the remote scroll wheel.
-    private static let scrollStep: CGFloat = 14
 
     init(session: RemoteSessionModel, controller: CanvasController) {
         self.session = session
@@ -85,7 +103,6 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
         super.init(frame: .zero)
         backgroundColor = .black
         clipsToBounds = true
-        isMultipleTouchEnabled = true
         isAccessibilityElement = true
         accessibilityLabel = "Remote desktop"
         accessibilityIdentifier = "remoteViewport"
@@ -98,7 +115,11 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
         pointerLayer.shadowOffset = CGSize(width: 0, height: 1)
         layer.addSublayer(screenLayer)
         layer.addSublayer(pointerLayer)
-        installGestures()
+        onAction = { [weak self] action in
+            guard let self else { return }
+            self.perform(action, on: self.settings.pointerMode)
+        }
+        onTouchDown = { [weak self] in self?.stopMotion() }
 
         controller.view = self
         session.onFrame = { [weak self] in self?.frameChanged() }
@@ -111,7 +132,7 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        if window == nil { stopMomentum() }
+        if window == nil { stopMotion() }
     }
 
     // MARK: Layout
@@ -182,11 +203,7 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     private func layoutPointer() {
-        let rect = screenRect
-        let position = CGPoint(
-            x: rect.minX + pointer.x * pointsPerPixel,
-            y: rect.minY + pointer.y * pointsPerPixel
-        )
+        let position = pointerPosition
         withoutAnimation {
             pointerLayer.isHidden = session.frame == nil
             if let cursor = session.cursor, let image = cursor.image {
@@ -199,24 +216,17 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
                     width: cursor.size.width * size,
                     height: cursor.size.height * size
                 )
-            } else if pointerMode == .trackpad {
+            } else {
                 pointerLayer.contents = Self.arrow.cgImage
                 pointerLayer.frame = CGRect(origin: position, size: Self.arrow.size)
-            } else {
-                pointerLayer.isHidden = true
             }
         }
     }
 
     private func revealPointer() {
         guard scale > 1.01 else { return }
-        let rect = screenRect
-        let location = CGPoint(
-            x: rect.minX + pointer.x * pointsPerPixel,
-            y: rect.minY + pointer.y * pointsPerPixel
-        )
         setZoom(scale, offset: RemoteViewport.offsetRevealing(
-            location,
+            pointerPosition,
             offset: offset,
             available: bounds.size,
             margin: 48
@@ -225,7 +235,7 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
 
     /// After zooming in somewhere, that is where the pointer is wanted.
     private func bringPointerIntoView() {
-        guard pointerMode == .trackpad, scale > 1.01 else { return }
+        guard settings.pointerMode == .trackpad || settings.isLaptop, scale > 1.01 else { return }
         let rect = screenRect
         let visible = rect.intersection(bounds.insetBy(dx: 48, dy: 48))
         guard !visible.isEmpty else { return }
@@ -241,7 +251,7 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     func toggleZoom() {
-        stopMomentum()
+        stopMotion()
         guard scale <= 1.01 else {
             setZoom(1, offset: .zero)
             return
@@ -284,42 +294,90 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
 
     // MARK: Gestures
 
-    private func installGestures() {
-        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
-        let twoFingerTap = UITapGestureRecognizer(target: self, action: #selector(twoFingerTapped))
-        twoFingerTap.numberOfTouchesRequired = 2
+    /// `surface` is how the place that was touched behaves. The trackpad panel is
+    /// always a trackpad, whatever the picture itself does.
+    func perform(_ action: TouchAction, on surface: PointerMode, isPanel: Bool = false) {
+        switch action {
+        case .tap(let location, let fingers):
+            tap(at: location, fingers: fingers, on: surface)
+        case .slideBegan(let location):
+            slideScrolls = surface == .touch && scale <= 1.01
+            if slideScrolls { beginScroll(at: location, on: surface) }
+        case .slideMoved(let delta, let speed):
+            if surface == .trackpad {
+                movePointer(by: delta, gain: Self.gain(speed: speed))
+                session.movePointer(to: pointer, buttons: heldButtons)
+            } else if slideScrolls {
+                scroll.move(by: delta)
+            } else {
+                pan(by: delta)
+            }
+        case .slideEnded(let velocity):
+            guard surface == .touch else { return }
+            if slideScrolls { endScroll(velocity) } else { coastPan(velocity) }
 
-        let hold = UILongPressGestureRecognizer(target: self, action: #selector(held))
-        hold.minimumPressDuration = 0.35
+        case .holdBegan(let location):
+            holdMissed = surface == .touch && remotePoint(at: location) == nil
+            guard !holdMissed else { return }
+            if surface == .touch, let target = remotePoint(at: location) {
+                pointer = target
+                session.movePointer(to: target)
+                layoutPointer()
+            }
+            haptic.impactOccurred()
+            showRipple(at: pointerPosition, color: .systemCyan)
+        case .dragMoved(let delta):
+            guard !holdMissed else { return }
+            if heldButtons & 1 == 0 {
+                heldButtons |= 1
+                session.movePointer(to: pointer, buttons: heldButtons)
+            }
+            movePointer(by: delta, gain: 1)
+            session.movePointer(to: pointer, buttons: heldButtons)
+        case .holdEnded(_, let moved):
+            guard !holdMissed else { return }
+            if moved {
+                heldButtons &= ~1
+                session.movePointer(to: pointer, buttons: heldButtons)
+            } else {
+                click(at: pointer, button: 4)
+            }
 
-        let pan = UIPanGestureRecognizer(target: self, action: #selector(oneFingerPanned))
-        pan.maximumNumberOfTouches = 1
+        case .scrollBegan(let location):
+            beginScroll(at: location, on: surface)
+        case .scrollMoved(let delta):
+            scroll.move(by: delta)
+        case .scrollEnded(let velocity):
+            endScroll(velocity)
 
-        let twoFingerPan = UIPanGestureRecognizer(target: self, action: #selector(twoFingerPanned))
-        twoFingerPan.minimumNumberOfTouches = 2
-        twoFingerPan.maximumNumberOfTouches = 2
-        twoFingerPan.delegate = self
+        case .pinchBegan(let center):
+            pinchStartScale = scale
+            pinchStartOffset = offset
+            // From the panel there is no spot under the fingers, so keep the
+            // pointer in place instead.
+            pinchAnchor = isPanel ? pointerPosition : center
+            pinchPanelOffset = CGPoint(x: center.x - pinchAnchor.x, y: center.y - pinchAnchor.y)
+        case .pinchMoved(let change, let center):
+            pinch(change, center: CGPoint(x: center.x - pinchPanelOffset.x, y: center.y - pinchPanelOffset.y))
+        case .pinchEnded:
+            if scale < 1.05 { setZoom(1, offset: .zero) }
+            bringPointerIntoView()
 
-        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched))
-        pinch.delegate = self
-
-        for recognizer in [tap, twoFingerTap, hold, pan, twoFingerPan, pinch] as [UIGestureRecognizer] {
-            addGestureRecognizer(recognizer)
+        case .swipe(let direction):
+            // The same as three fingers on a Mac's trackpad.
+            switch direction {
+            case .up: session.sendShortcut([.control], key: RemoteKey.up)
+            case .down: session.sendShortcut([.control], key: RemoteKey.down)
+            case .left: session.sendShortcut([.control], key: RemoteKey.right)
+            case .right: session.sendShortcut([.control], key: RemoteKey.left)
+            }
+            haptic.impactOccurred()
         }
     }
 
-    func gestureRecognizer(
-        _ first: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith second: UIGestureRecognizer
-    ) -> Bool {
-        first is UIPinchGestureRecognizer && second is UIPanGestureRecognizer
-            || first is UIPanGestureRecognizer && second is UIPinchGestureRecognizer
-    }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // Touching the screen stops a coasting scroll, as it does in iOS.
-        stopMomentum()
-        super.touchesBegan(touches, with: event)
+    private var pointerPosition: CGPoint {
+        let rect = screenRect
+        return CGPoint(x: rect.minX + pointer.x * pointsPerPixel, y: rect.minY + pointer.y * pointsPerPixel)
     }
 
     private func remotePoint(at location: CGPoint) -> CGPoint? {
@@ -330,107 +388,38 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
         )
     }
 
-    @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
-        let location = recognizer.location(in: self)
-        guard var target = pointerMode == .trackpad ? pointer : remotePoint(at: location) else { return }
+    private func tap(at location: CGPoint, fingers: Int, on surface: PointerMode) {
+        guard var target = surface == .trackpad ? pointer : remotePoint(at: location) else { return }
+        guard fingers == 1 else {
+            click(at: target, button: fingers == 2 ? 4 : 2)
+            return
+        }
         // Fingers rarely land on the same spot twice. Reuse the first point so the
         // Mac sees a double-click rather than two clicks.
         let now = CACurrentMediaTime()
-        if let lastTap, now - lastTap.time < 0.45,
-           hypot(location.x - lastTap.location.x, location.y - lastTap.location.y) < 36 {
+        if let lastTap, now - lastTap.time < 0.45, (location - lastTap.location).length < 36 {
             target = lastTap.remote
         }
         lastTap = (now, location, target)
-        click(at: target, button: 1, feedbackAt: location)
+        click(at: target, button: 1)
     }
 
-    @objc private func twoFingerTapped(_ recognizer: UITapGestureRecognizer) {
-        let location = recognizer.location(in: self)
-        guard let target = pointerMode == .trackpad ? pointer : remotePoint(at: location) else { return }
-        click(at: target, button: 4, feedbackAt: location)
-    }
-
-    private func click(at target: CGPoint, button: UInt8, feedbackAt location: CGPoint) {
+    private func click(at target: CGPoint, button: UInt8) {
         pointer = target
         layoutPointer()
         session.click(at: target, button: button)
-        showRipple(at: pointerMode == .trackpad ? pointerLayer.frame.origin : location, isSecondary: button == 4)
+        showRipple(at: pointerPosition, color: button == 1 ? .systemCyan : .systemOrange)
     }
 
-    /// Press and hold, then move to drag; lift without moving to right-click.
-    @objc private func held(_ recognizer: UILongPressGestureRecognizer) {
-        let location = recognizer.location(in: self)
-        switch recognizer.state {
-        case .began:
-            if pointerMode == .touch {
-                guard let target = remotePoint(at: location) else {
-                    recognizer.isEnabled = false
-                    recognizer.isEnabled = true
-                    return
-                }
-                pointer = target
-                session.movePointer(to: target)
-                layoutPointer()
-            }
-            haptic.impactOccurred()
-            holdStart = location
-            holdLast = location
-            isDragging = false
-        case .changed:
-            if !isDragging {
-                guard hypot(location.x - holdStart.x, location.y - holdStart.y) > 6 else { return }
-                isDragging = true
-                session.movePointer(to: pointer, buttons: 1)
-            }
-            movePointer(by: CGPoint(x: location.x - holdLast.x, y: location.y - holdLast.y), gain: 1)
-            holdLast = location
-            session.movePointer(to: pointer, buttons: 1)
-        case .ended:
-            if isDragging {
-                session.movePointer(to: pointer)
-            } else {
-                click(at: pointer, button: 4, feedbackAt: location)
-            }
-            isDragging = false
-        case .cancelled, .failed:
-            if isDragging { session.movePointer(to: pointer) }
-            isDragging = false
-        default:
-            break
-        }
-    }
-
-    @objc private func oneFingerPanned(_ recognizer: UIPanGestureRecognizer) {
-        let translation = recognizer.translation(in: self)
-        switch recognizer.state {
-        case .began:
-            stopMomentum()
-            panStartOffset = offset
-            lastTranslation = .zero
-            oneFingerScrolls = scale <= 1.01
-            beginScroll(at: recognizer.location(in: self))
-            fallthrough
-        case .changed:
-            let delta = CGPoint(x: translation.x - lastTranslation.x, y: translation.y - lastTranslation.y)
-            lastTranslation = translation
-            if pointerMode == .trackpad {
-                let velocity = recognizer.velocity(in: self)
-                movePointer(by: delta, gain: Self.gain(speed: hypot(velocity.x, velocity.y)))
-                session.movePointer(to: pointer)
-            } else if oneFingerScrolls {
-                scroll(by: delta)
-            } else {
-                setZoom(scale, offset: CGSize(
-                    width: panStartOffset.width + translation.x,
-                    height: panStartOffset.height + translation.y
-                ))
-            }
-        case .ended:
-            if pointerMode == .touch, oneFingerScrolls {
-                startMomentum(recognizer.velocity(in: self))
-            }
-        default:
-            break
+    /// For the panel's own buttons, which can be held while another finger moves.
+    func setButton(_ button: UInt8, isDown: Bool) {
+        let buttons = isDown ? heldButtons | button : heldButtons & ~button
+        guard buttons != heldButtons else { return }
+        heldButtons = buttons
+        session.pressButtons(buttons, at: pointer)
+        if isDown {
+            haptic.impactOccurred(intensity: 0.6)
+            showRipple(at: pointerPosition, color: button == 1 ? .systemCyan : .systemOrange)
         }
     }
 
@@ -444,131 +433,107 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
         pointer.x = min(max(pointer.x + delta.x * factor, 0), max(session.remoteSize.width - 1, 0))
         pointer.y = min(max(pointer.y + delta.y * factor, 0), max(session.remoteSize.height - 1, 0))
         layoutPointer()
-        if pointerMode == .trackpad { revealPointer() }
+        revealPointer()
     }
 
-    @objc private func twoFingerPanned(_ recognizer: UIPanGestureRecognizer) {
-        let translation = recognizer.translation(in: self)
-        switch recognizer.state {
-        case .began:
-            stopMomentum()
-            lastTranslation = .zero
-            beginScroll(at: recognizer.location(in: self))
-        case .changed:
-            if twoFingerIntent == .undecided, hypot(translation.x, translation.y) > 12 {
-                twoFingerIntent = .scroll
-            }
-            guard twoFingerIntent == .scroll else { return }
-            scroll(by: CGPoint(x: translation.x - lastTranslation.x, y: translation.y - lastTranslation.y))
-            lastTranslation = translation
-        case .ended:
-            if twoFingerIntent == .scroll {
-                startMomentum(recognizer.velocity(in: self))
-                twoFingerIntent = .undecided
-            }
-        case .cancelled, .failed:
-            if twoFingerIntent == .scroll { twoFingerIntent = .undecided }
-        default:
-            break
-        }
+    private func pan(by delta: CGPoint) {
+        setZoom(scale, offset: CGSize(width: offset.width + delta.x, height: offset.height + delta.y))
     }
 
-    @objc private func pinched(_ recognizer: UIPinchGestureRecognizer) {
-        switch recognizer.state {
-        case .began, .changed:
-            if twoFingerIntent == .undecided, abs(recognizer.scale - 1) > 0.06 {
-                twoFingerIntent = .zoom
-                recognizer.scale = 1
-                pinchStartScale = scale
-                pinchStartOffset = offset
-                pinchAnchor = recognizer.location(in: self)
-            }
-            guard twoFingerIntent == .zoom, recognizer.numberOfTouches >= 2 else { return }
-            let target = min(
-                max(pinchStartScale * recognizer.scale, RemoteViewport.minimumScale),
-                maximumScale
-            )
-            let anchored = RemoteViewport.offsetKeepingAnchor(
-                pinchAnchor,
-                available: bounds.size,
-                startScale: pinchStartScale,
-                targetScale: target,
-                startOffset: pinchStartOffset
-            )
-            // Moving both fingers while pinching carries the picture along.
-            let location = recognizer.location(in: self)
-            setZoom(target, offset: CGSize(
-                width: anchored.width + location.x - pinchAnchor.x,
-                height: anchored.height + location.y - pinchAnchor.y
-            ))
-        case .ended, .cancelled, .failed:
-            if twoFingerIntent == .zoom {
-                if scale < 1.05 { setZoom(1, offset: .zero) }
-                bringPointerIntoView()
-                twoFingerIntent = .undecided
-            }
-        default:
-            break
-        }
+    private func pinch(_ change: CGFloat, center: CGPoint) {
+        let target = min(max(pinchStartScale * change, RemoteViewport.minimumScale), maximumScale)
+        let anchored = RemoteViewport.offsetKeepingAnchor(
+            pinchAnchor,
+            available: bounds.size,
+            startScale: pinchStartScale,
+            targetScale: target,
+            startOffset: pinchStartOffset
+        )
+        // Moving both fingers while pinching carries the picture along.
+        setZoom(target, offset: CGSize(
+            width: anchored.width + center.x - pinchAnchor.x,
+            height: anchored.height + center.y - pinchAnchor.y
+        ))
     }
 
     // MARK: Scrolling
 
-    private func beginScroll(at location: CGPoint) {
-        scrollRemainder = .zero
-        scrollPoint = pointerMode == .trackpad ? pointer : (remotePoint(at: location) ?? pointer)
+    private func beginScroll(at location: CGPoint, on surface: PointerMode) {
+        stopMotion()
+        // On the picture the content stays under the finger. A trackpad has no such
+        // link, so there a small picture must not make scrolling race.
+        let exact = 1 / max(pointsPerPixel, 0.01)
+        var pixelsPerPoint = surface == .touch ? exact : min(exact, 3)
+        if surface == .touch, let target = remotePoint(at: location) {
+            pointer = target
+            layoutPointer()
+            session.movePointer(to: target)
+        }
+        pixelsPerPoint *= settings.scrollSpeed.factor
+        scrollPoint = pointer
+        scroll.begin(scale: pixelsPerPoint * (settings.reverseScrolling ? -1 : 1))
+        startMotion()
     }
 
-    private func scroll(by delta: CGPoint) {
-        let direction: CGFloat = reverseScrolling ? -1 : 1
-        scrollRemainder.x += delta.x * direction
-        scrollRemainder.y += delta.y * direction
-        let horizontal = Int(scrollRemainder.x / Self.scrollStep)
-        let vertical = Int(scrollRemainder.y / Self.scrollStep)
-        guard horizontal != 0 || vertical != 0 else { return }
-        scrollRemainder.x -= CGFloat(horizontal) * Self.scrollStep
-        scrollRemainder.y -= CGFloat(vertical) * Self.scrollStep
-        pointer = scrollPoint
-        layoutPointer()
-        session.scroll(vertical: vertical, horizontal: horizontal, at: scrollPoint)
+    private func endScroll(_ velocity: CGPoint) {
+        send(scroll.end(velocity: velocity))
     }
 
-    private func startMomentum(_ velocity: CGPoint) {
-        guard hypot(velocity.x, velocity.y) > 250 else { return }
-        stopMomentum()
-        scrollVelocity = velocity
+    private func send(_ steps: [RemoteScroll]) {
+        for step in steps { session.scroll(step, at: scrollPoint, smooth: settings.smoothScrolling) }
+    }
+
+    private func coastPan(_ velocity: CGPoint) {
+        guard velocity.length > 120 else { return }
+        panVelocity = velocity
+        startMotion()
+    }
+
+    private func startMotion() {
+        guard motionLink == nil else { return }
         // Route through a weak target: a display link retains what it calls.
         let link = CADisplayLink(
-            target: DisplayLinkTarget { [weak self] in self?.coast($0) },
+            target: DisplayLinkTarget { [weak self] in self?.step($0) },
             selector: #selector(DisplayLinkTarget.tick)
         )
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
         link.add(to: .main, forMode: .common)
-        momentumLink = link
+        motionLink = link
     }
 
-    private func coast(_ link: CADisplayLink) {
-        let interval = CGFloat(link.targetTimestamp - link.timestamp)
-        scroll(by: CGPoint(x: scrollVelocity.x * interval, y: scrollVelocity.y * interval))
-        let decay = pow(0.06, interval)
-        scrollVelocity.x *= decay
-        scrollVelocity.y *= decay
-        if hypot(scrollVelocity.x, scrollVelocity.y) < 40 { stopMomentum() }
+    private func step(_ link: CADisplayLink) {
+        let interval = min(max(link.targetTimestamp - link.timestamp, 0.001), 0.05)
+        send(scroll.tick(interval))
+        if panVelocity != .zero {
+            pan(by: CGPoint(x: panVelocity.x * interval, y: panVelocity.y * interval))
+            let decay = pow(0.996, interval * 1_000)
+            panVelocity = CGPoint(x: panVelocity.x * decay, y: panVelocity.y * decay)
+            if panVelocity.length < 12 { panVelocity = .zero }
+        }
+        if !scroll.isActive, panVelocity == .zero { endLink() }
     }
 
-    private func stopMomentum() {
-        momentumLink?.invalidate()
-        momentumLink = nil
+    /// Touching the screen stops anything still coasting, as it does in iOS.
+    func stopMotion() {
+        send(scroll.stop())
+        panVelocity = .zero
+        endLink()
+    }
+
+    private func endLink() {
+        motionLink?.invalidate()
+        motionLink = nil
     }
 
     // MARK: Feedback
 
     /// Acknowledges a click at once, while the updated picture is on its way.
-    private func showRipple(at location: CGPoint, isSecondary: Bool) {
+    private func showRipple(at location: CGPoint, color: UIColor) {
         let ring = CAShapeLayer()
         ring.path = UIBezierPath(ovalIn: CGRect(x: -20, y: -20, width: 40, height: 40)).cgPath
         ring.position = location
         ring.fillColor = nil
-        ring.strokeColor = (isSecondary ? UIColor.systemOrange : UIColor.systemCyan).cgColor
+        ring.strokeColor = color.cgColor
         ring.lineWidth = 2
         ring.opacity = 0
         layer.addSublayer(ring)

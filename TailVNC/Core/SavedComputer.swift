@@ -63,6 +63,7 @@ final class ComputerStore: ObservableObject {
     func delete(_ computer: SavedComputer) {
         computers.removeAll { $0.id == computer.id }
         forgetCredentials(for: computer)
+        ScreenPreview.delete(for: computer.id)
         persist()
     }
 
