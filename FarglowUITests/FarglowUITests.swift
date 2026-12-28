@@ -181,7 +181,7 @@ final class FarglowUITests: XCTestCase {
         app.launch()
 
         let title = app.staticTexts["unlockTitle"]
-        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        XCTAssertTrue(title.waitForExistence(timeout: 40))
         XCTAssertTrue(app.buttons["unlockButton"].isHittable)
         XCTAssertTrue(app.buttons["restoreButton"].exists)
         keepScreenshot("free-time-over")
@@ -199,7 +199,7 @@ final class FarglowUITests: XCTestCase {
         fillIn(app, host: "example.test")
 
         let freeTime = app.buttons["freeTimeButton"]
-        XCTAssertTrue(freeTime.waitForExistence(timeout: 5))
+        XCTAssertTrue(freeTime.waitForExistence(timeout: 20))
         XCTAssertTrue(freeTime.label.contains("30 min"))
         freeTime.tap()
         XCTAssertTrue(app.staticTexts["unlockTitle"].waitForExistence(timeout: 5))

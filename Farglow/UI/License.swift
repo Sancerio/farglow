@@ -26,6 +26,7 @@ final class License: ObservableObject {
     private var freeTime: FreeTime
     private var updates: Task<Void, Never>?
     private static let storageKey = "freeTime"
+    private static let licenseKey = "hasLicense"
 
     nonisolated static var isLimitedBuild: Bool {
 #if APP_STORE
@@ -51,6 +52,12 @@ final class License: ObservableObject {
         minutesLeft = Self.minutes(freeTime.remaining)
         isOver = freeTime.isOver
         guard isLimited else { return }
+        Task { [weak self] in
+            // The App Store can take forever to answer. Someone who has paid before
+            // gets the benefit of the doubt; for anyone else the clock starts.
+            try? await Task.sleep(for: .seconds(5))
+            if !UserDefaults.standard.bool(forKey: Self.licenseKey) { self?.hasCheckedPurchases = true }
+        }
         updates = Task { [weak self] in
             await self?.checkPurchases()
             await self?.loadProduct()
@@ -147,6 +154,7 @@ final class License: ObservableObject {
             }
         }
         isUnlocked = found
+        UserDefaults.standard.set(found, forKey: Self.licenseKey)
         hasCheckedPurchases = true
         if found { purchase = .idle }
     }

@@ -8,7 +8,7 @@ struct FarglowApp: App {
                 "savedComputers", "lastHost", "lastPort", "rememberPassword",
                 "authenticationMode", "lastMacUsername", "pointerMode", "hasSeenLaptopGuide",
                 "showsTrackpadPanel", "smoothScrolling", "scrollSpeed", "reverseScrolling",
-                "selectedComputer", "freeTime"
+                "selectedComputer", "freeTime", "hasLicense"
             ] {
                 UserDefaults.standard.removeObject(forKey: key)
             }
