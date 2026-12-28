@@ -95,7 +95,9 @@ final class RFBClientIntegrationTests: XCTestCase {
         }
         // Port 1 has no listener on the loopback interface.
         client.connect(host: "127.0.0.1", port: 1, authentication: .vncPassword("x"))
-        await fulfillment(of: [failed], timeout: 5)
+        // Well under the 20 seconds after which the app gives up on a silent host.
+        // GitHub's machines can stall for 8 seconds inside the system's networking.
+        await fulfillment(of: [failed], timeout: 16)
         client.disconnect()
     }
 }
