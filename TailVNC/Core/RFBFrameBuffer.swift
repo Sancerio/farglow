@@ -152,6 +152,18 @@ struct RFBFrameBuffer {
         )
     }
 
+    /// A copy of part of the screen, or nil where it does not fit.
+    func pixels(in area: CGRect) -> Data? {
+        let x = Int(area.minX), y = Int(area.minY), columns = Int(area.width), rows = Int(area.height)
+        guard x >= 0, y >= 0, columns > 0, rows > 0, x + columns <= width, y + rows <= height else { return nil }
+        var copy = Data(capacity: columns * rows * 4)
+        for row in y..<(y + rows) {
+            let start = (row * width + x) * 4
+            copy.append(rgba[start..<(start + columns * 4)])
+        }
+        return copy
+    }
+
     func makeImage() -> CGImage? {
         Self.makeImage(rgba: rgba, width: width, height: height, hasAlpha: false)
     }

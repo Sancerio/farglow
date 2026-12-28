@@ -12,6 +12,7 @@
 		1676E424A11B3F37E8AAF97F /* RFBZlibStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B9BC51C664CB50742B161 /* RFBZlibStream.swift */; };
 		16E821C27DE7B190E97545C3 /* RFBPerformanceModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74870939EED50646B885E22 /* RFBPerformanceModeTests.swift */; };
 		2008FC357BB92B7F1DC1C2C5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004F8BBA2A7BA01CADFB60DA /* ContentView.swift */; };
+		275CDDA23CB1C14FC3E1E9C4 /* LinkWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338DB9F44AFD9AA62DBD7B14 /* LinkWatch.swift */; };
 		35641C1FEF823350FA474263 /* RFBFrameBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D1C1FF9F445F8F8F06E367A /* RFBFrameBufferTests.swift */; };
 		3B4E57E13D523C6830BE729C /* ComputerEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC9F22AD0C0E2C73C54F72C /* ComputerEditor.swift */; };
 		3C571B25A2781CD30C626E2E /* VNCAuthentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5C71D4FD2FA007B964E4A9 /* VNCAuthentication.swift */; };
@@ -31,6 +32,7 @@
 		75C771EED84A6C9329348FD3 /* ByteCodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB80EF0F13635B3FE203890 /* ByteCodingTests.swift */; };
 		79BC3CDE23766FB1E291F272 /* AppleRSAAuthenticationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B03AC33D04CE07C4EDBF49B0 /* AppleRSAAuthenticationTests.swift */; };
 		7CFD8F4E7591C2077BE8C126 /* ComputerStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF30D3A2D3CF7E11873809D /* ComputerStoreTests.swift */; };
+		7F2822D946974C12E5C27A74 /* LinkWatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88B4C2D4C1CFFA7717BAA449 /* LinkWatchTests.swift */; };
 		81ABB51214E3D636DACEA680 /* RFBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5FE4FB40C7334FA721E997 /* RFBClient.swift */; };
 		88758A72A920A9FA5145A378 /* RFBFrameBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED836C6497F6773B365F98B /* RFBFrameBuffer.swift */; };
 		898D77655F6C3C170A3F6C98 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52726E8FD69C0E327D6F1A36 /* KeychainStore.swift */; };
@@ -83,6 +85,7 @@
 		151C3900F0792C0D838C0EE8 /* RFBPerformanceMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPerformanceMode.swift; sourceTree = "<group>"; };
 		25CE9703661D069923CADF31 /* RemoteViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteViewport.swift; sourceTree = "<group>"; };
 		26B8B418CCBBC00437CC9DC4 /* RemoteSessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSessionModel.swift; sourceTree = "<group>"; };
+		338DB9F44AFD9AA62DBD7B14 /* LinkWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWatch.swift; sourceTree = "<group>"; };
 		3AC9F22AD0C0E2C73C54F72C /* ComputerEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerEditor.swift; sourceTree = "<group>"; };
 		43C9F0FF80B4A948083BA3AB /* TightDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TightDecoder.swift; sourceTree = "<group>"; };
 		4D1C1FF9F445F8F8F06E367A /* RFBFrameBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBFrameBufferTests.swift; sourceTree = "<group>"; };
@@ -102,6 +105,7 @@
 		821B9BC51C664CB50742B161 /* RFBZlibStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBZlibStream.swift; sourceTree = "<group>"; };
 		82A793F2DBA60354ADA4DD77 /* ComputersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputersView.swift; sourceTree = "<group>"; };
 		85930D3098B421243CCD89D0 /* TrackpadPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadPanel.swift; sourceTree = "<group>"; };
+		88B4C2D4C1CFFA7717BAA449 /* LinkWatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWatchTests.swift; sourceTree = "<group>"; };
 		8B5C71D4FD2FA007B964E4A9 /* VNCAuthentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VNCAuthentication.swift; sourceTree = "<group>"; };
 		A388317E4B0F419D877A3988 /* TouchInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchInterpreter.swift; sourceTree = "<group>"; };
 		A74870939EED50646B885E22 /* RFBPerformanceModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPerformanceModeTests.swift; sourceTree = "<group>"; };
@@ -147,6 +151,7 @@
 				7CA36A50D026656D77AAD21B /* CaptureTextFieldTests.swift */,
 				5EF30D3A2D3CF7E11873809D /* ComputerStoreTests.swift */,
 				EB3E8E09424C553E0A1435E9 /* DESTests.swift */,
+				88B4C2D4C1CFFA7717BAA449 /* LinkWatchTests.swift */,
 				BC17A03FC51240AE0FF5D50D /* RemoteScrollTests.swift */,
 				5F520322699F85FD52586B33 /* RemoteViewportTests.swift */,
 				7F4E5DF266F59808E1952A2D /* RFBClientIntegrationTests.swift */,
@@ -196,6 +201,7 @@
 				C8B67B09FDD7053744169B6B /* DES.swift */,
 				E12A9DDAAB800B66CFB425E6 /* HostMonitor.swift */,
 				52726E8FD69C0E327D6F1A36 /* KeychainStore.swift */,
+				338DB9F44AFD9AA62DBD7B14 /* LinkWatch.swift */,
 				E3691F3E3C3199A40F1DA727 /* RemoteKey.swift */,
 				A8A63370A23E7277BF94223D /* RemoteScroll.swift */,
 				8208F67F19B4562C81DC9A0F /* RFBAuthentication.swift */,
@@ -381,6 +387,7 @@
 				F24BF5DD2BA68F6A22B799DC /* GestureGuide.swift in Sources */,
 				E582F84A24146A755CFFB4CD /* HostMonitor.swift in Sources */,
 				898D77655F6C3C170A3F6C98 /* KeychainStore.swift in Sources */,
+				275CDDA23CB1C14FC3E1E9C4 /* LinkWatch.swift in Sources */,
 				55FD84175D27462397381277 /* MacDisplay.swift in Sources */,
 				B774F51E32172024F489BD38 /* RFBAuthentication.swift in Sources */,
 				81ABB51214E3D636DACEA680 /* RFBClient.swift in Sources */,
@@ -417,6 +424,7 @@
 				043981FC7C0F9937439D14C2 /* CaptureTextFieldTests.swift in Sources */,
 				7CFD8F4E7591C2077BE8C126 /* ComputerStoreTests.swift in Sources */,
 				57DB6FF9DF8D5E3C3368EF66 /* DESTests.swift in Sources */,
+				7F2822D946974C12E5C27A74 /* LinkWatchTests.swift in Sources */,
 				601606CB88158BDD9ADF6A66 /* RFBClientIntegrationTests.swift in Sources */,
 				35641C1FEF823350FA474263 /* RFBFrameBufferTests.swift in Sources */,
 				16E821C27DE7B190E97545C3 /* RFBPerformanceModeTests.swift in Sources */,
@@ -551,7 +559,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -629,7 +637,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

@@ -19,7 +19,8 @@ TailVNC is an early MVP. It currently targets the smallest useful feature set:
 - ZRLE and Zlib compressed updates from macOS, Tight/JPEG from servers that offer
   it, and a raw fallback
 - a laptop layout in portrait: the Mac's screen on top, a trackpad below with
-  click buttons and a one-finger scroll dial
+  click buttons and a one-finger scroll dial, which stays above the keyboard while
+  you type
 - full-screen landscape with a small toolbar that folds away, and a choice of
   **trackpad** (slide to move the pointer) or **touch** (tap where you want to click)
 - pixel-precise scrolling with momentum on Macs, and wheel clicks elsewhere
@@ -30,7 +31,8 @@ TailVNC is an early MVP. It currently targets the smallest useful feature set:
 - saved computers shown as displays with their last screen, lit when the computer
   answers, and passwords kept in the iOS Keychain
 - a check while you type an address that something answers there
-- automatic reconnection after a dropped network or a trip to another app
+- automatic reconnection after a dropped network or a trip to another app, and
+  recovery when the picture stops following what you do
 - direct host, MagicDNS name, or IP address connections
 
 macOS Screen Sharing has no Tight encoder. A client that offers only Tight receives

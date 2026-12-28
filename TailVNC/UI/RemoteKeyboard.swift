@@ -38,6 +38,8 @@ struct KeyboardCaptureView: UIViewRepresentable {
 private struct KeyRow: View {
     @ObservedObject var session: RemoteSessionModel
     let onDone: () -> Void
+    @AppStorage("showsTrackpadPanel") private var showsTrackpadPanel = true
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         HStack(spacing: 6) {
@@ -63,20 +65,32 @@ private struct KeyRow: View {
                 .padding(.vertical, 6)
             }
 
-            Button(action: onDone) {
-                Image(systemName: "keyboard.chevron.compact.down")
-                    .frame(width: 44, height: 38)
-                    .contentShape(Rectangle())
+            HStack(spacing: 0) {
+                // Sideways there is no room for a trackpad.
+                if verticalSizeClass != .compact {
+                    Button { withAnimation(.snappy) { showsTrackpadPanel.toggle() } } label: {
+                        panelButton(showsTrackpadPanel ? "rectangle.bottomhalf.inset.filled" : "rectangle.bottomhalf.filled")
+                    }
+                    .accessibilityLabel(showsTrackpadPanel ? "Hide trackpad" : "Show trackpad")
+                    .accessibilityIdentifier("typingTrackpadButton")
+                }
+                Button(action: onDone) { panelButton("keyboard.chevron.compact.down") }
+                    .accessibilityLabel("Hide keyboard")
+                    .accessibilityIdentifier("hideKeyboardButton")
             }
             .buttonStyle(.plain)
             .foregroundStyle(.white)
             .padding(.trailing, 6)
-            .accessibilityLabel("Hide keyboard")
-            .accessibilityIdentifier("hideKeyboardButton")
         }
         .font(.system(size: 16, weight: .medium))
         .frame(height: KeyRowInputView.height)
         .environment(\.colorScheme, .dark)
+    }
+
+    private func panelButton(_ systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .frame(width: 42, height: 38)
+            .contentShape(Rectangle())
     }
 
     private func modifierKey(_ modifier: RemoteModifier) -> some View {

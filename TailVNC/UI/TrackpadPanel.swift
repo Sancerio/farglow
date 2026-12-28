@@ -3,9 +3,11 @@ import UIKit
 
 /// The trackpad under the picture, so fingers never cover what they work on.
 /// One slab: the surface, a dial to scroll with a thumb, and two real buttons.
+/// Above the keyboard only the surface and the dial fit, and taps do the clicking.
 struct TrackpadPanel: View {
     let controller: CanvasController
     @ObservedObject var light: ScreenLight
+    var showsButtons = true
     static let dialWidth: CGFloat = 46
     private let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
 
@@ -15,13 +17,15 @@ struct TrackpadPanel: View {
                 .overlay(alignment: .trailing) {
                     ScrollDial(dial: controller.dial).frame(width: Self.dialWidth)
                 }
-            line.frame(height: 1)
-            HStack(spacing: 0) {
-                MouseButton(title: "Click", button: 1, controller: controller)
-                line.frame(width: 1)
-                MouseButton(title: "Right-click", button: 4, controller: controller)
+            if showsButtons {
+                line.frame(height: 1)
+                HStack(spacing: 0) {
+                    MouseButton(title: "Click", button: 1, controller: controller)
+                    line.frame(width: 1)
+                    MouseButton(title: "Right-click", button: 4, controller: controller)
+                }
+                .frame(height: 56)
             }
-            .frame(height: 56)
         }
         .background { surface }
         .clipShape(shape)

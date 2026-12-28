@@ -96,6 +96,13 @@ final class RFBClient: @unchecked Sendable {
     private var continuousUpdatesEnabled = false
     private var remoteWidth: UInt16 = 0
     private var remoteHeight: UInt16 = 0
+    private let watchLock = NSLock()
+    private var watch = LinkWatch()
+    private var watchTimer: DispatchSourceTimer?
+    private var pointer: (x: UInt16, y: UInt16) = (0, 0)
+    private var heldButtons: UInt8 = 0
+    /// The piece of the screen asked for to see whether the picture is current.
+    private var probedArea: CGRect?
 
     func connect(
         host: String,
@@ -131,6 +138,8 @@ final class RFBClient: @unchecked Sendable {
     private func disconnect(notify: Bool) {
         sessionTask?.cancel()
         sessionTask = nil
+        watchTimer?.cancel()
+        watchTimer = nil
         connection?.cancel()
         connection = nil
         framebuffer = nil
@@ -149,6 +158,12 @@ final class RFBClient: @unchecked Sendable {
         message.appendUInt16BE(x)
         message.appendUInt16BE(y)
         enqueueInputMessage(message)
+        watchLock.withLock {
+            pointer = (x, y)
+            // Moving the pointer alone rarely changes anything.
+            if buttonMask != 0 || heldButtons != 0 { watch.acted(at: Self.now) }
+            heldButtons = buttonMask
+        }
     }
 
     /// Presses and releases wheel buttons at a position. Positive `vertical`
@@ -167,6 +182,10 @@ final class RFBClient: @unchecked Sendable {
 
     func sendTrackpadScroll(_ scroll: RemoteScroll, x: UInt16, y: UInt16) {
         enqueueInputMessage(scroll.appleMessage(x: x, y: y))
+        watchLock.withLock {
+            pointer = (x, y)
+            watch.acted(at: Self.now)
+        }
     }
 
     func sendKey(_ keysym: UInt32) {
@@ -185,6 +204,7 @@ final class RFBClient: @unchecked Sendable {
         var message = Data([4, isDown ? 1 : 0, 0, 0])
         message.appendUInt32BE(keysym)
         enqueueInputMessage(message)
+        watchLock.withLock { watch.acted(at: Self.now) }
     }
 
     func requestFullRefresh() {
@@ -214,6 +234,57 @@ final class RFBClient: @unchecked Sendable {
         ))
         enqueueInputMessage(messages)
         return true
+    }
+
+    // MARK: Noticing a frozen picture
+
+    private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    private func startWatching() {
+        // The first picture is something to wait for too.
+        watchLock.withLock { watch.acted(at: Self.now) }
+        let timer = DispatchSource.makeTimerSource(queue: networkQueue)
+        timer.schedule(deadline: .now() + 0.25, repeating: 0.25, leeway: .milliseconds(50))
+        timer.setEventHandler { [weak self] in self?.checkLink() }
+        watchTimer = timer
+        timer.resume()
+    }
+
+    private func checkLink() {
+        let (step, pointer) = watchLock.withLock { (watch.check(at: Self.now), pointer) }
+        switch step {
+        case .wait:
+            break
+        case .probe:
+            let side: UInt16 = 192
+            let width = min(side, remoteWidth), height = min(side, remoteHeight)
+            let x = min(pointer.x - min(pointer.x, side / 2), remoteWidth - width)
+            let y = min(pointer.y - min(pointer.y, side / 2), remoteHeight - height)
+            watchLock.withLock {
+                probedArea = CGRect(x: Int(x), y: Int(y), width: Int(width), height: Int(height))
+            }
+            // Not incremental, so there has to be an answer even if nothing changed.
+            enqueueInputMessage(Self.framebufferRequest(
+                incremental: false, x: x, y: y, width: width, height: height
+            ))
+        case .giveUp:
+            watchTimer?.cancel()
+            publish(.failed(RFBClientError.timedOut.localizedDescription, retryable: true))
+            connection?.cancel()
+        }
+    }
+
+    /// Called with the pixels of the screen before and after an update.
+    private func pictureArrived(area: CGRect, changed: Bool) {
+        let isStale = watchLock.withLock {
+            watch.pictureArrived()
+            defer { probedArea = nil }
+            guard let probedArea, area.contains(probedArea) else { return false }
+            return changed
+        }
+        // The server knew of a change that it never told us about. There may be
+        // more of them elsewhere on the screen.
+        if isStale { requestFullRefresh() }
     }
 
     private func enqueueInputMessage(_ message: Data) {
@@ -325,6 +396,7 @@ final class RFBClient: @unchecked Sendable {
         try await sendPixelFormat()
         try await sendEncodings()
         try await requestFramebufferUpdate(incremental: false)
+        startWatching()
         publish(.connected(name: name, width: width, height: height))
 
         while !Task.isCancelled {
@@ -415,6 +487,7 @@ final class RFBClient: @unchecked Sendable {
                 }
             }
             result.append(chunk)
+            watchLock.withLock { watch.heard(at: Self.now) }
         }
         return result
     }
@@ -494,6 +567,9 @@ final class RFBClient: @unchecked Sendable {
         }
 
         var changedPixels = false
+        var updatedArea = CGRect.null
+        let probed = watchLock.withLock { probedArea }
+        let before = probed.flatMap { framebuffer?.pixels(in: $0) }
         var rectanglesRemaining = rectangleCount
         while rectanglesRemaining > 0 {
             rectanglesRemaining -= 1
@@ -504,7 +580,10 @@ final class RFBClient: @unchecked Sendable {
             let height = Int(try rectangle.uint16BE(at: 6))
             let encoding = Int32(bitPattern: try rectangle.uint32BE(at: 8))
 
-            if encoding != -239, encoding != -224 { changedPixels = true }
+            if encoding != -239, encoding != -224 {
+                changedPixels = true
+                updatedArea = updatedArea.union(CGRect(x: x, y: y, width: width, height: height))
+            }
             switch encoding {
             case 0:
                 let byteCount = width * height * pixelFormat.bytesPerPixel
@@ -566,6 +645,10 @@ final class RFBClient: @unchecked Sendable {
             }
         }
 
+        if changedPixels {
+            let after = probed.flatMap { framebuffer?.pixels(in: $0) }
+            pictureArrived(area: updatedArea, changed: before != after)
+        }
         if changedPixels, let framebuffer, let image = framebuffer.makeImage() {
             let size = CGSize(width: framebuffer.width, height: framebuffer.height)
             DispatchQueue.main.async { [weak self] in
@@ -651,12 +734,14 @@ final class RFBClient: @unchecked Sendable {
 
     private static func framebufferRequest(
         incremental: Bool,
+        x: UInt16 = 0,
+        y: UInt16 = 0,
         width: UInt16,
         height: UInt16
     ) -> Data {
         var message = Data([3, incremental ? 1 : 0])
-        message.appendUInt16BE(0)
-        message.appendUInt16BE(0)
+        message.appendUInt16BE(x)
+        message.appendUInt16BE(y)
         message.appendUInt16BE(width)
         message.appendUInt16BE(height)
         return message

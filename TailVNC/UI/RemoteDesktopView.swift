@@ -16,17 +16,19 @@ struct RemoteDesktopView: View {
     var body: some View {
         GeometryReader { geometry in
             let isLandscape = geometry.size.width > geometry.size.height
-            // Upright, the phone works like a laptop: the screen above, and the
-            // trackpad or the keyboard below. Sideways, the screen gets it all.
+            // Upright, the phone works like a laptop: the screen above, the trackpad
+            // below, and the keyboard under both. Sideways, the screen gets it all.
             let isLaptop = showsTrackpadPanel && !isLandscape
             let hasPanel = isLaptop && !keyboardActive
             VStack(spacing: 0) {
                 screen(isLandscape: isLandscape, isLaptop: isLaptop)
-                if session.hasFrame, !isLandscape, !keyboardActive {
-                    dock(hasPanel: hasPanel)
-                    if hasPanel {
-                        TrackpadPanel(controller: canvas, light: session.light)
-                            .frame(height: min(geometry.size.height * 0.42, 400))
+                if session.hasFrame, !isLandscape {
+                    if !keyboardActive { dock(hasPanel: hasPanel) }
+                    if isLaptop {
+                        TrackpadPanel(controller: canvas, light: session.light, showsButtons: !keyboardActive)
+                            .frame(height: keyboardActive
+                                ? typingPanelHeight(in: geometry.size)
+                                : min(geometry.size.height * 0.42, 400))
                             .transition(.move(edge: .bottom))
                     }
                 }
@@ -62,6 +64,14 @@ struct RemoteDesktopView: View {
         }
     }
 
+    /// With the keyboard up, the picture keeps the width of the phone and the
+    /// trackpad takes what is left.
+    private func typingPanelHeight(in size: CGSize) -> CGFloat {
+        let remote = session.remoteSize
+        let picture = remote.width > 0 ? size.width * remote.height / remote.width : size.height / 2
+        return min(max(size.height - picture - 8, 112), max(size.height * 0.5, 112))
+    }
+
     @ViewBuilder
     private func screen(isLandscape: Bool, isLaptop: Bool) -> some View {
         if session.hasFrame {
@@ -77,7 +87,7 @@ struct RemoteDesktopView: View {
                     scrollSpeed: scrollSpeed
                 )
             )
-            .ignoresSafeArea(.container, edges: isLandscape ? .all : [.top, .horizontal])
+            .ignoresSafeArea(.container, edges: isLandscape ? .all : isLaptop && keyboardActive ? .horizontal : [.top, .horizontal])
             .overlay(alignment: .top) {
                 if session.phase == .reconnecting { reconnectingBanner }
             }

@@ -129,6 +129,36 @@ final class TailVNCUITests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 3))
     }
 
+    func testTrackpadStaysAboveTheKeyboard() {
+        let app = launch(remote: true)
+
+        XCTAssertTrue(app.buttons["keyboardToggleButton"].waitForExistence(timeout: 5))
+        app.buttons["keyboardToggleButton"].tap()
+        let command = app.buttons["modifier-Command"]
+        XCTAssertTrue(command.waitForExistence(timeout: 3))
+
+        // The picture, the trackpad and the keys, one under the other.
+        let trackpad = app.otherElements["trackpad"]
+        let viewport = app.otherElements["remoteViewport"]
+        XCTAssertTrue(trackpad.isHittable)
+        XCTAssertGreaterThan(trackpad.frame.height, 90)
+        XCTAssertGreaterThan(viewport.frame.height, 150)
+        XCTAssertLessThanOrEqual(viewport.frame.maxY, trackpad.frame.minY + 1)
+        XCTAssertLessThanOrEqual(trackpad.frame.maxY, command.frame.minY)
+        keepScreenshot("keyboard-and-trackpad")
+
+        // Using it leaves the keyboard up.
+        trackpad.swipeLeft()
+        trackpad.tap()
+        XCTAssertTrue(command.isHittable)
+
+        app.buttons["typingTrackpadButton"].tap()
+        XCTAssertTrue(trackpad.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(command.isHittable)
+        app.buttons["typingTrackpadButton"].tap()
+        XCTAssertTrue(trackpad.waitForExistence(timeout: 3))
+    }
+
     func testTrackpadPanelHidesAndReturns() {
         let app = launch(remote: true)
 

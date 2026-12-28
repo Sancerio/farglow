@@ -84,6 +84,29 @@ final class RFBClientIntegrationTests: XCTestCase {
         client.disconnect()
     }
 
+    /// A Mac that forgets one request used to leave the picture frozen for good.
+    func testPictureRecoversWhenTheServerForgetsARequest() async throws {
+        let server = try MockRFBServer(authentication: .vnc(password: "testpass"), isApple: false, forgetsARequest: true)
+        let port = try await server.start()
+        defer { server.stop() }
+
+        let recovered = expectation(description: "the click shows up")
+        let client = RFBClient()
+        var frames = 0
+        client.onFrame = { image, _ in
+            frames += 1
+            if frames == 1 {
+                client.sendPointer(x: 1, y: 1, buttonMask: 1)
+                client.sendPointer(x: 1, y: 1, buttonMask: 0)
+            }
+            if (image.dataProvider?.data as Data?)?.prefix(3) == Data([0, 0, 255]) { recovered.fulfill() }
+        }
+        client.connect(host: "127.0.0.1", port: port, authentication: .vncPassword("testpass"))
+        await fulfillment(of: [recovered], timeout: 10)
+        try await server.waitUntilComplete()
+        client.disconnect()
+    }
+
     func testRefusedConnectionFailsQuicklyWithAdvice() async throws {
         let failed = expectation(description: "failed")
         let client = RFBClient()
@@ -111,6 +134,7 @@ private final class MockRFBServer: @unchecked Sendable {
     private let authentication: MockAuthentication
     private let applePrivateKey: SecKey?
     private let isApple: Bool
+    private let forgetsARequest: Bool
     private let queue = DispatchQueue(label: "com.sancerio.tailvnc.tests.mock-rfb")
     private let listener: NWListener
     private var connection: NWConnection?
@@ -119,8 +143,9 @@ private final class MockRFBServer: @unchecked Sendable {
     private var completionWaiters: [CheckedContinuation<Void, Error>] = []
     private let lock = NSLock()
 
-    init(authentication: MockAuthentication, isApple: Bool = true) throws {
+    init(authentication: MockAuthentication, isApple: Bool = true, forgetsARequest: Bool = false) throws {
         self.authentication = authentication
+        self.forgetsARequest = forgetsARequest
         self.isApple = isApple
         if case .apple = authentication {
             let attributes: [String: Any] = [
@@ -297,6 +322,24 @@ private final class MockRFBServer: @unchecked Sendable {
         XCTAssertEqual(pointerDown, Data([5, 1, 0, 1, 0, 1]))
         let pointerUp = try await receiveExactly(6, from: connection)
         XCTAssertEqual(pointerUp, Data([5, 0, 0, 1, 0, 1]))
+
+        if forgetsARequest {
+            // The click changed the screen, but nothing is sent for the request
+            // above. The app has to ask for a piece of the screen by itself.
+            let probe = try await receiveExactly(10, from: connection)
+            XCTAssertEqual(probe.prefix(2), Data([3, 0]))
+            var answer = Data([0, 0, 0, 1])
+            for value: UInt16 in [0, 0, 2, 2] { answer.appendUInt16BE(value) }
+            answer.appendInt32BE(7)
+            answer.append(contentsOf: [0x80, 0, 0, 255])
+            try await send(answer, over: connection)
+            let next = try await receiveExactly(10, from: connection)
+            XCTAssertEqual(next.prefix(2), Data([3, 1]))
+            // That piece had changed behind its back, so it asks for everything.
+            let refresh = try await receiveExactly(10, from: connection)
+            XCTAssertEqual(refresh, Data([3, 0, 0, 0, 0, 0, 0, 2, 0, 2]))
+            return
+        }
 
         let returnDown = try await receiveExactly(8, from: connection)
         XCTAssertEqual(returnDown, Data([4, 1, 0, 0, 0, 0, 0xff, 0x0d]))
