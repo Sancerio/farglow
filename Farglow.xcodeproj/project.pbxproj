@@ -1,0 +1,760 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		090B2BDBAB1E5EB9E9F32C0A /* CaptureTextFieldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9EE1A4D7343E719A01B7FCA /* CaptureTextFieldTests.swift */; };
+		0BBB13DA85F53410AC359CE8 /* FarglowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E72AEF16961BB2BBB3EA22 /* FarglowUITests.swift */; };
+		11A0095A733139420897171B /* RFBFrameBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40487DBEF413991E21481D24 /* RFBFrameBuffer.swift */; };
+		132DE1EB4DE3B2E2CD4602CF /* ScreenLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC63F9203EDB06A8FEBE7CAA /* ScreenLight.swift */; };
+		13C95C307A89E0F9AF1DE97F /* RFBPerformanceMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3691F94CEBD3B37D474ED37 /* RFBPerformanceMode.swift */; };
+		1764401ECA7ABCF4D209E19B /* RFBAuthentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACFF1E91E686BF7BE7C4F0A5 /* RFBAuthentication.swift */; };
+		1F3E29573DFA0503083F0BAB /* TightDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9DF6D536C4E36F58356C14D /* TightDecoderTests.swift */; };
+		24A523A240C77ECAEA845FB3 /* RemoteKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19FDD1EB4E80B379F3CFA72 /* RemoteKey.swift */; };
+		24E5FFD3EF8600A206E65CB3 /* RemoteViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4A31F9B641300498D90C83 /* RemoteViewport.swift */; };
+		2CD72AC8307EF91B25BAA709 /* VNCAuthentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63C308C27853316C30D809A /* VNCAuthentication.swift */; };
+		2F16F16C179401B5FA93CBBC /* ComputerEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E7B15F58C0AB80C5765129 /* ComputerEditor.swift */; };
+		310BC9EA6588D5149921704B /* LinkWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0398D43D223CC9DBFC9AD061 /* LinkWatch.swift */; };
+		31CBA8CE066FB320CD66E7E1 /* RemoteKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0176CC37A0AAADF6289CB2B5 /* RemoteKeyboard.swift */; };
+		37C96E03DE0921702F2325D7 /* TrackpadPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3170160BB81C93AE6F6C21C5 /* TrackpadPanel.swift */; };
+		39335B9FDD2A11ABE55FE0C4 /* RemoteDesktopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7AA4661A4B8DF1B771DEC1 /* RemoteDesktopView.swift */; };
+		3AD92E41259108FD7DEB4898 /* ZRLEDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E31A5BF808F665972C4A0F /* ZRLEDecoderTests.swift */; };
+		3B33495E212E9625FAACABF0 /* AppleRSAAuthenticationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082120BD02A450301A642806 /* AppleRSAAuthenticationTests.swift */; };
+		3BE71E85080B62F18AACE15E /* RFBPerformanceModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D424FAAF18EB2B93AE45D3 /* RFBPerformanceModeTests.swift */; };
+		3C5FD7FFCD38C96036C099EE /* RemoteSessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155E8C6D2A0F4EA67F5B715F /* RemoteSessionModel.swift */; };
+		3F05A4FE4B8D817D99AB061C /* TightDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 075D63488342CD0815E7C561 /* TightDecoder.swift */; };
+		4106D56152438F72E89F24BB /* FreeTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16F25860FD2C85585CB6580 /* FreeTime.swift */; };
+		4606111CE913FF939C926C41 /* ScreenPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF9AA0290D861884A34FC477 /* ScreenPreview.swift */; };
+		48F72ECE17A2F6D23855330A /* TouchInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795601A1DC0900A5C2FF8603 /* TouchInterpreter.swift */; };
+		4A7C739CF38FC926EFA5D55C /* AppleRSAAuthentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE95B40A1ECAC0ED7F6FB1 /* AppleRSAAuthentication.swift */; };
+		4D1E51D1071CF42729F7B536 /* DES.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87BA9354B340EF0123BBD708 /* DES.swift */; };
+		5D00848C006EC02FE3C31A18 /* SavedComputer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9895305F46BFF32D6A208B1 /* SavedComputer.swift */; };
+		5FC54EABBDBEC5BCA52A9AFD /* MacDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E06B12551642E54EA1651E /* MacDisplay.swift */; };
+		694FCD5097C6A93032D52FE8 /* DESTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A507F567A40AE38336225BE /* DESTests.swift */; };
+		6967A2DC876B5DC8CB3C72BB /* FarglowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4B10B831DB4C874F9E88178 /* FarglowApp.swift */; };
+		6C5E5658E0FE1C70B2260017 /* ZRLEDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC78F32C25D80BD8F5486D5 /* ZRLEDecoder.swift */; };
+		7056256A5976FF07EE24B483 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8261A8BD0BC17D18F88850D6 /* Assets.xcassets */; };
+		7447F02FFA8A3935C371A666 /* ByteCodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76434B287D59693BDDC3C7CF /* ByteCodingTests.swift */; };
+		74E8D27B8EAA110BE7B168F2 /* RFBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B7C72EEC2042BF864B4AA0 /* RFBClient.swift */; };
+		769464183A0A029BDE05F2FE /* RFBFrameBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3479DB09028D2C28263332 /* RFBFrameBufferTests.swift */; };
+		830ABB6CFA3A855BE198D404 /* RFBZlibStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF7F5360E4C5E3315B61DAC /* RFBZlibStream.swift */; };
+		84618BD0E3CA59289A021BDB /* RemoteCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2230257CED4C431DC34CFB /* RemoteCanvasView.swift */; };
+		9157BC3C3234CD5F5C49B834 /* RemoteScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539E5DCED54B25AA3AE074AE /* RemoteScroll.swift */; };
+		970C0BA0A69B6793AB31B829 /* RemoteViewportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BFFBFA6A421F8A3C6F97CBB /* RemoteViewportTests.swift */; };
+		97AEA0F710BC071C4CB9D159 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE755E143B23682DFA9DA50 /* ContentView.swift */; };
+		9B7FCBD2E8D2BDA74FAD19A8 /* ComputerStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7DB072D057AE78D20C04E6 /* ComputerStoreTests.swift */; };
+		9E895EBCCC1B461B94D9276F /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2788D7331A5A69B17AB395BF /* KeychainStore.swift */; };
+		ACDDDF56B727DB79B6CD33DC /* FreeTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84555534E71C5A0300808101 /* FreeTimeTests.swift */; };
+		BCFBAA31FE07160C47AEFF03 /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A7D4615B03F356BCA690120 /* UnlockView.swift */; };
+		BE8C78F056EC49EA879AD3BF /* ByteCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DEF67D7BA5050929BDB0B3 /* ByteCoding.swift */; };
+		C49ED2A1B199A7EEE4A091B3 /* TouchInterpreterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF241D2FB629AB082D4CB87B /* TouchInterpreterTests.swift */; };
+		C9217EA61919678892E4145A /* TouchSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E0ABD3C601009643FAF79D /* TouchSurfaceView.swift */; };
+		D4F752036551BDC3ECD29C2C /* ComputersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E41FB381B884CFCC33277087 /* ComputersView.swift */; };
+		D5CE75359423851BAE7CB030 /* RFBPixelFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E5AAC6A5190464ED2FAE27 /* RFBPixelFormat.swift */; };
+		E089D980F3110C3761422EE3 /* Purchases.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 0CD6D7C5A639CCA1566794EC /* Purchases.storekit */; };
+		E6C80B5499FA123DCCC1616E /* HostMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1481042DD879F5DD641708 /* HostMonitor.swift */; };
+		E7DAF7DAAC52FEFA4D37491D /* RFBClientIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D68A5BBEA57E8AEABE37CAAD /* RFBClientIntegrationTests.swift */; };
+		F7A16C96F5ACED9354188323 /* RemoteScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020919BE73F843D8B6EB6D0B /* RemoteScrollTests.swift */; };
+		F999E6110F68E2B190CB13AC /* GestureGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EA82015D0D153D552C39BD /* GestureGuide.swift */; };
+		FB3163D8D0007A506079FB58 /* License.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD4E4DC3EEB88177E7E5E2F /* License.swift */; };
+		FE3484BE541471B13CAF71A9 /* LinkWatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA4A59C48920946BE889655 /* LinkWatchTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2E3CB0AD9BE4129399BE18E4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 149A55F02630EB0979707BE3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9DF1FCB43BF712E897D55728;
+			remoteInfo = Farglow;
+		};
+		3F5E6C839039AAD8C9DBB0A4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 149A55F02630EB0979707BE3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9DF1FCB43BF712E897D55728;
+			remoteInfo = Farglow;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0176CC37A0AAADF6289CB2B5 /* RemoteKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteKeyboard.swift; sourceTree = "<group>"; };
+		01DEF67D7BA5050929BDB0B3 /* ByteCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteCoding.swift; sourceTree = "<group>"; };
+		020919BE73F843D8B6EB6D0B /* RemoteScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteScrollTests.swift; sourceTree = "<group>"; };
+		0398D43D223CC9DBFC9AD061 /* LinkWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWatch.swift; sourceTree = "<group>"; };
+		075D63488342CD0815E7C561 /* TightDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TightDecoder.swift; sourceTree = "<group>"; };
+		082120BD02A450301A642806 /* AppleRSAAuthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleRSAAuthenticationTests.swift; sourceTree = "<group>"; };
+		0CD4E4DC3EEB88177E7E5E2F /* License.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = License.swift; sourceTree = "<group>"; };
+		0CD6D7C5A639CCA1566794EC /* Purchases.storekit */ = {isa = PBXFileReference; path = Purchases.storekit; sourceTree = "<group>"; };
+		0D7DB072D057AE78D20C04E6 /* ComputerStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerStoreTests.swift; sourceTree = "<group>"; };
+		11CFDA5F5D92E1B6F4D1CBFF /* BridgingHeader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BridgingHeader.h; sourceTree = "<group>"; };
+		11E06B12551642E54EA1651E /* MacDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDisplay.swift; sourceTree = "<group>"; };
+		155E8C6D2A0F4EA67F5B715F /* RemoteSessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSessionModel.swift; sourceTree = "<group>"; };
+		21D424FAAF18EB2B93AE45D3 /* RFBPerformanceModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPerformanceModeTests.swift; sourceTree = "<group>"; };
+		2788D7331A5A69B17AB395BF /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		2907E4B412FA7E608A659DA5 /* FarglowTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FarglowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2BC78F32C25D80BD8F5486D5 /* ZRLEDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZRLEDecoder.swift; sourceTree = "<group>"; };
+		3170160BB81C93AE6F6C21C5 /* TrackpadPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadPanel.swift; sourceTree = "<group>"; };
+		3A507F567A40AE38336225BE /* DESTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DESTests.swift; sourceTree = "<group>"; };
+		3DA009595242F0E55CF1C2EC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		40487DBEF413991E21481D24 /* RFBFrameBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBFrameBuffer.swift; sourceTree = "<group>"; };
+		4A7D4615B03F356BCA690120 /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
+		539E5DCED54B25AA3AE074AE /* RemoteScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteScroll.swift; sourceTree = "<group>"; };
+		5A2230257CED4C431DC34CFB /* RemoteCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCanvasView.swift; sourceTree = "<group>"; };
+		61E72AEF16961BB2BBB3EA22 /* FarglowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FarglowUITests.swift; sourceTree = "<group>"; };
+		63E5AAC6A5190464ED2FAE27 /* RFBPixelFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPixelFormat.swift; sourceTree = "<group>"; };
+		6BFFBFA6A421F8A3C6F97CBB /* RemoteViewportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteViewportTests.swift; sourceTree = "<group>"; };
+		73E7B15F58C0AB80C5765129 /* ComputerEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerEditor.swift; sourceTree = "<group>"; };
+		76434B287D59693BDDC3C7CF /* ByteCodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteCodingTests.swift; sourceTree = "<group>"; };
+		795601A1DC0900A5C2FF8603 /* TouchInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchInterpreter.swift; sourceTree = "<group>"; };
+		7FDE95B40A1ECAC0ED7F6FB1 /* AppleRSAAuthentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleRSAAuthentication.swift; sourceTree = "<group>"; };
+		8261A8BD0BC17D18F88850D6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		84555534E71C5A0300808101 /* FreeTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeTimeTests.swift; sourceTree = "<group>"; };
+		87BA9354B340EF0123BBD708 /* DES.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DES.swift; sourceTree = "<group>"; };
+		913920695D7ED62823D2A62C /* FarglowUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FarglowUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		93B7C72EEC2042BF864B4AA0 /* RFBClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBClient.swift; sourceTree = "<group>"; };
+		A9EE1A4D7343E719A01B7FCA /* CaptureTextFieldTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTextFieldTests.swift; sourceTree = "<group>"; };
+		AAE755E143B23682DFA9DA50 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		ACFF1E91E686BF7BE7C4F0A5 /* RFBAuthentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBAuthentication.swift; sourceTree = "<group>"; };
+		AFA4A59C48920946BE889655 /* LinkWatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWatchTests.swift; sourceTree = "<group>"; };
+		BC63F9203EDB06A8FEBE7CAA /* ScreenLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLight.swift; sourceTree = "<group>"; };
+		BE4A31F9B641300498D90C83 /* RemoteViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteViewport.swift; sourceTree = "<group>"; };
+		BF241D2FB629AB082D4CB87B /* TouchInterpreterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchInterpreterTests.swift; sourceTree = "<group>"; };
+		BFF7F5360E4C5E3315B61DAC /* RFBZlibStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBZlibStream.swift; sourceTree = "<group>"; };
+		C16F25860FD2C85585CB6580 /* FreeTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeTime.swift; sourceTree = "<group>"; };
+		C19FDD1EB4E80B379F3CFA72 /* RemoteKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteKey.swift; sourceTree = "<group>"; };
+		C4B10B831DB4C874F9E88178 /* FarglowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FarglowApp.swift; sourceTree = "<group>"; };
+		C6EA82015D0D153D552C39BD /* GestureGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureGuide.swift; sourceTree = "<group>"; };
+		C9DF6D536C4E36F58356C14D /* TightDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TightDecoderTests.swift; sourceTree = "<group>"; };
+		CE1481042DD879F5DD641708 /* HostMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostMonitor.swift; sourceTree = "<group>"; };
+		D3691F94CEBD3B37D474ED37 /* RFBPerformanceMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPerformanceMode.swift; sourceTree = "<group>"; };
+		D63C308C27853316C30D809A /* VNCAuthentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VNCAuthentication.swift; sourceTree = "<group>"; };
+		D68A5BBEA57E8AEABE37CAAD /* RFBClientIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBClientIntegrationTests.swift; sourceTree = "<group>"; };
+		D8E0ABD3C601009643FAF79D /* TouchSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchSurfaceView.swift; sourceTree = "<group>"; };
+		D96AB80D9659706E518FE155 /* Farglow.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Farglow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E41FB381B884CFCC33277087 /* ComputersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputersView.swift; sourceTree = "<group>"; };
+		EA7AA4661A4B8DF1B771DEC1 /* RemoteDesktopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDesktopView.swift; sourceTree = "<group>"; };
+		EB3479DB09028D2C28263332 /* RFBFrameBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBFrameBufferTests.swift; sourceTree = "<group>"; };
+		EF9AA0290D861884A34FC477 /* ScreenPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenPreview.swift; sourceTree = "<group>"; };
+		F7E31A5BF808F665972C4A0F /* ZRLEDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZRLEDecoderTests.swift; sourceTree = "<group>"; };
+		F9895305F46BFF32D6A208B1 /* SavedComputer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedComputer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		4C8A2E400AD61A27489F8A6B /* FarglowTests */ = {
+			isa = PBXGroup;
+			children = (
+				082120BD02A450301A642806 /* AppleRSAAuthenticationTests.swift */,
+				76434B287D59693BDDC3C7CF /* ByteCodingTests.swift */,
+				A9EE1A4D7343E719A01B7FCA /* CaptureTextFieldTests.swift */,
+				0D7DB072D057AE78D20C04E6 /* ComputerStoreTests.swift */,
+				3A507F567A40AE38336225BE /* DESTests.swift */,
+				84555534E71C5A0300808101 /* FreeTimeTests.swift */,
+				AFA4A59C48920946BE889655 /* LinkWatchTests.swift */,
+				020919BE73F843D8B6EB6D0B /* RemoteScrollTests.swift */,
+				6BFFBFA6A421F8A3C6F97CBB /* RemoteViewportTests.swift */,
+				D68A5BBEA57E8AEABE37CAAD /* RFBClientIntegrationTests.swift */,
+				EB3479DB09028D2C28263332 /* RFBFrameBufferTests.swift */,
+				21D424FAAF18EB2B93AE45D3 /* RFBPerformanceModeTests.swift */,
+				C9DF6D536C4E36F58356C14D /* TightDecoderTests.swift */,
+				BF241D2FB629AB082D4CB87B /* TouchInterpreterTests.swift */,
+				F7E31A5BF808F665972C4A0F /* ZRLEDecoderTests.swift */,
+			);
+			path = FarglowTests;
+			sourceTree = "<group>";
+		};
+		8DC924D5928D72EEC390F2F0 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				73E7B15F58C0AB80C5765129 /* ComputerEditor.swift */,
+				E41FB381B884CFCC33277087 /* ComputersView.swift */,
+				C6EA82015D0D153D552C39BD /* GestureGuide.swift */,
+				0CD4E4DC3EEB88177E7E5E2F /* License.swift */,
+				11E06B12551642E54EA1651E /* MacDisplay.swift */,
+				5A2230257CED4C431DC34CFB /* RemoteCanvasView.swift */,
+				EA7AA4661A4B8DF1B771DEC1 /* RemoteDesktopView.swift */,
+				0176CC37A0AAADF6289CB2B5 /* RemoteKeyboard.swift */,
+				155E8C6D2A0F4EA67F5B715F /* RemoteSessionModel.swift */,
+				BE4A31F9B641300498D90C83 /* RemoteViewport.swift */,
+				BC63F9203EDB06A8FEBE7CAA /* ScreenLight.swift */,
+				D8E0ABD3C601009643FAF79D /* TouchSurfaceView.swift */,
+				3170160BB81C93AE6F6C21C5 /* TrackpadPanel.swift */,
+				4A7D4615B03F356BCA690120 /* UnlockView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		8FBA90D25246D993520E4615 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AAE755E143B23682DFA9DA50 /* ContentView.swift */,
+				C4B10B831DB4C874F9E88178 /* FarglowApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		9B47237E95887056105670AC = {
+			isa = PBXGroup;
+			children = (
+				0CD6D7C5A639CCA1566794EC /* Purchases.storekit */,
+				DEE7B7A65A0A1EDA20B54D51 /* Farglow */,
+				4C8A2E400AD61A27489F8A6B /* FarglowTests */,
+				E2BC8AA62DA48A3AB0E2922F /* FarglowUITests */,
+				FD26D8F722844DBC271BA16D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CFF0009E5B566A7C8FFB377F /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				7FDE95B40A1ECAC0ED7F6FB1 /* AppleRSAAuthentication.swift */,
+				01DEF67D7BA5050929BDB0B3 /* ByteCoding.swift */,
+				87BA9354B340EF0123BBD708 /* DES.swift */,
+				C16F25860FD2C85585CB6580 /* FreeTime.swift */,
+				CE1481042DD879F5DD641708 /* HostMonitor.swift */,
+				2788D7331A5A69B17AB395BF /* KeychainStore.swift */,
+				0398D43D223CC9DBFC9AD061 /* LinkWatch.swift */,
+				C19FDD1EB4E80B379F3CFA72 /* RemoteKey.swift */,
+				539E5DCED54B25AA3AE074AE /* RemoteScroll.swift */,
+				ACFF1E91E686BF7BE7C4F0A5 /* RFBAuthentication.swift */,
+				93B7C72EEC2042BF864B4AA0 /* RFBClient.swift */,
+				40487DBEF413991E21481D24 /* RFBFrameBuffer.swift */,
+				D3691F94CEBD3B37D474ED37 /* RFBPerformanceMode.swift */,
+				63E5AAC6A5190464ED2FAE27 /* RFBPixelFormat.swift */,
+				BFF7F5360E4C5E3315B61DAC /* RFBZlibStream.swift */,
+				F9895305F46BFF32D6A208B1 /* SavedComputer.swift */,
+				EF9AA0290D861884A34FC477 /* ScreenPreview.swift */,
+				075D63488342CD0815E7C561 /* TightDecoder.swift */,
+				795601A1DC0900A5C2FF8603 /* TouchInterpreter.swift */,
+				D63C308C27853316C30D809A /* VNCAuthentication.swift */,
+				2BC78F32C25D80BD8F5486D5 /* ZRLEDecoder.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		DEE7B7A65A0A1EDA20B54D51 /* Farglow */ = {
+			isa = PBXGroup;
+			children = (
+				8261A8BD0BC17D18F88850D6 /* Assets.xcassets */,
+				11CFDA5F5D92E1B6F4D1CBFF /* BridgingHeader.h */,
+				3DA009595242F0E55CF1C2EC /* Info.plist */,
+				8FBA90D25246D993520E4615 /* App */,
+				CFF0009E5B566A7C8FFB377F /* Core */,
+				8DC924D5928D72EEC390F2F0 /* UI */,
+			);
+			path = Farglow;
+			sourceTree = "<group>";
+		};
+		E2BC8AA62DA48A3AB0E2922F /* FarglowUITests */ = {
+			isa = PBXGroup;
+			children = (
+				61E72AEF16961BB2BBB3EA22 /* FarglowUITests.swift */,
+			);
+			path = FarglowUITests;
+			sourceTree = "<group>";
+		};
+		FD26D8F722844DBC271BA16D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D96AB80D9659706E518FE155 /* Farglow.app */,
+				2907E4B412FA7E608A659DA5 /* FarglowTests.xctest */,
+				913920695D7ED62823D2A62C /* FarglowUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		167153780A203396FB1DE619 /* FarglowUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A72A4D01CA75A66066E3BF6A /* Build configuration list for PBXNativeTarget "FarglowUITests" */;
+			buildPhases = (
+				07DB479F2BBEAB9EB6D2F168 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A697EE77AE0EB81EB3E29CEE /* PBXTargetDependency */,
+			);
+			name = FarglowUITests;
+			packageProductDependencies = (
+			);
+			productName = FarglowUITests;
+			productReference = 913920695D7ED62823D2A62C /* FarglowUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		27AD5DFA9E622535254CF1D7 /* FarglowTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A9E886CEB455733F69DF2316 /* Build configuration list for PBXNativeTarget "FarglowTests" */;
+			buildPhases = (
+				CAF985A7A86105E1777D40AA /* Sources */,
+				1562C7FC706031F533CA4C83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3AEF97767E051DD0C115CB5B /* PBXTargetDependency */,
+			);
+			name = FarglowTests;
+			packageProductDependencies = (
+			);
+			productName = FarglowTests;
+			productReference = 2907E4B412FA7E608A659DA5 /* FarglowTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		9DF1FCB43BF712E897D55728 /* Farglow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F67EE9C0C2B7F74E8308F700 /* Build configuration list for PBXNativeTarget "Farglow" */;
+			buildPhases = (
+				F62C56DFF671C17B8F14B7D1 /* Sources */,
+				DFE5E1D5B1FEC0A1CB84D253 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Farglow;
+			packageProductDependencies = (
+			);
+			productName = Farglow;
+			productReference = D96AB80D9659706E518FE155 /* Farglow.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		149A55F02630EB0979707BE3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					167153780A203396FB1DE619 = {
+						DevelopmentTeam = FZZ26XMXRC;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 9DF1FCB43BF712E897D55728;
+					};
+					27AD5DFA9E622535254CF1D7 = {
+						DevelopmentTeam = FZZ26XMXRC;
+						ProvisioningStyle = Automatic;
+					};
+					9DF1FCB43BF712E897D55728 = {
+						DevelopmentTeam = FZZ26XMXRC;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 472838E79B4DF358BE673E60 /* Build configuration list for PBXProject "Farglow" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9B47237E95887056105670AC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FD26D8F722844DBC271BA16D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9DF1FCB43BF712E897D55728 /* Farglow */,
+				27AD5DFA9E622535254CF1D7 /* FarglowTests */,
+				167153780A203396FB1DE619 /* FarglowUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1562C7FC706031F533CA4C83 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E089D980F3110C3761422EE3 /* Purchases.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DFE5E1D5B1FEC0A1CB84D253 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7056256A5976FF07EE24B483 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		07DB479F2BBEAB9EB6D2F168 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BBB13DA85F53410AC359CE8 /* FarglowUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CAF985A7A86105E1777D40AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3B33495E212E9625FAACABF0 /* AppleRSAAuthenticationTests.swift in Sources */,
+				7447F02FFA8A3935C371A666 /* ByteCodingTests.swift in Sources */,
+				090B2BDBAB1E5EB9E9F32C0A /* CaptureTextFieldTests.swift in Sources */,
+				9B7FCBD2E8D2BDA74FAD19A8 /* ComputerStoreTests.swift in Sources */,
+				694FCD5097C6A93032D52FE8 /* DESTests.swift in Sources */,
+				ACDDDF56B727DB79B6CD33DC /* FreeTimeTests.swift in Sources */,
+				FE3484BE541471B13CAF71A9 /* LinkWatchTests.swift in Sources */,
+				E7DAF7DAAC52FEFA4D37491D /* RFBClientIntegrationTests.swift in Sources */,
+				769464183A0A029BDE05F2FE /* RFBFrameBufferTests.swift in Sources */,
+				3BE71E85080B62F18AACE15E /* RFBPerformanceModeTests.swift in Sources */,
+				F7A16C96F5ACED9354188323 /* RemoteScrollTests.swift in Sources */,
+				970C0BA0A69B6793AB31B829 /* RemoteViewportTests.swift in Sources */,
+				1F3E29573DFA0503083F0BAB /* TightDecoderTests.swift in Sources */,
+				C49ED2A1B199A7EEE4A091B3 /* TouchInterpreterTests.swift in Sources */,
+				3AD92E41259108FD7DEB4898 /* ZRLEDecoderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F62C56DFF671C17B8F14B7D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A7C739CF38FC926EFA5D55C /* AppleRSAAuthentication.swift in Sources */,
+				BE8C78F056EC49EA879AD3BF /* ByteCoding.swift in Sources */,
+				2F16F16C179401B5FA93CBBC /* ComputerEditor.swift in Sources */,
+				D4F752036551BDC3ECD29C2C /* ComputersView.swift in Sources */,
+				97AEA0F710BC071C4CB9D159 /* ContentView.swift in Sources */,
+				4D1E51D1071CF42729F7B536 /* DES.swift in Sources */,
+				6967A2DC876B5DC8CB3C72BB /* FarglowApp.swift in Sources */,
+				4106D56152438F72E89F24BB /* FreeTime.swift in Sources */,
+				F999E6110F68E2B190CB13AC /* GestureGuide.swift in Sources */,
+				E6C80B5499FA123DCCC1616E /* HostMonitor.swift in Sources */,
+				9E895EBCCC1B461B94D9276F /* KeychainStore.swift in Sources */,
+				FB3163D8D0007A506079FB58 /* License.swift in Sources */,
+				310BC9EA6588D5149921704B /* LinkWatch.swift in Sources */,
+				5FC54EABBDBEC5BCA52A9AFD /* MacDisplay.swift in Sources */,
+				1764401ECA7ABCF4D209E19B /* RFBAuthentication.swift in Sources */,
+				74E8D27B8EAA110BE7B168F2 /* RFBClient.swift in Sources */,
+				11A0095A733139420897171B /* RFBFrameBuffer.swift in Sources */,
+				13C95C307A89E0F9AF1DE97F /* RFBPerformanceMode.swift in Sources */,
+				D5CE75359423851BAE7CB030 /* RFBPixelFormat.swift in Sources */,
+				830ABB6CFA3A855BE198D404 /* RFBZlibStream.swift in Sources */,
+				84618BD0E3CA59289A021BDB /* RemoteCanvasView.swift in Sources */,
+				39335B9FDD2A11ABE55FE0C4 /* RemoteDesktopView.swift in Sources */,
+				24A523A240C77ECAEA845FB3 /* RemoteKey.swift in Sources */,
+				31CBA8CE066FB320CD66E7E1 /* RemoteKeyboard.swift in Sources */,
+				9157BC3C3234CD5F5C49B834 /* RemoteScroll.swift in Sources */,
+				3C5FD7FFCD38C96036C099EE /* RemoteSessionModel.swift in Sources */,
+				24E5FFD3EF8600A206E65CB3 /* RemoteViewport.swift in Sources */,
+				5D00848C006EC02FE3C31A18 /* SavedComputer.swift in Sources */,
+				132DE1EB4DE3B2E2CD4602CF /* ScreenLight.swift in Sources */,
+				4606111CE913FF939C926C41 /* ScreenPreview.swift in Sources */,
+				3F05A4FE4B8D817D99AB061C /* TightDecoder.swift in Sources */,
+				48F72ECE17A2F6D23855330A /* TouchInterpreter.swift in Sources */,
+				C9217EA61919678892E4145A /* TouchSurfaceView.swift in Sources */,
+				37C96E03DE0921702F2325D7 /* TrackpadPanel.swift in Sources */,
+				BCFBAA31FE07160C47AEFF03 /* UnlockView.swift in Sources */,
+				2CD72AC8307EF91B25BAA709 /* VNCAuthentication.swift in Sources */,
+				6C5E5658E0FE1C70B2260017 /* ZRLEDecoder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3AEF97767E051DD0C115CB5B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9DF1FCB43BF712E897D55728 /* Farglow */;
+			targetProxy = 3F5E6C839039AAD8C9DBB0A4 /* PBXContainerItemProxy */;
+		};
+		A697EE77AE0EB81EB3E29CEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9DF1FCB43BF712E897D55728 /* Farglow */;
+			targetProxy = 2E3CB0AD9BE4129399BE18E4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3E0B9945127E237AE2C2520E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 18;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = FZZ26XMXRC;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3E797CF09D3096E4BF9B634B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Farglow.app/Farglow";
+			};
+			name = Debug;
+		};
+		6C415C445D69CDD19280EE00 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Farglow/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "$(inherited) -lz";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc;
+				PRODUCT_NAME = Farglow;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = Farglow/BridgingHeader.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6D03D0D8BA803A27E0468C9C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 18;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = FZZ26XMXRC;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A0B9EB8CF773D7077B8FCEF0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Farglow;
+			};
+			name = Release;
+		};
+		AEA86BD61CC5C079AD4B1C16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Farglow/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "$(inherited) -lz";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc;
+				PRODUCT_NAME = Farglow;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = Farglow/BridgingHeader.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		EF9773C19D878538ACBFF3E5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Farglow.app/Farglow";
+			};
+			name = Release;
+		};
+		F68F6004F540F14B4411A596 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sancerio.tailvnc.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Farglow;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		472838E79B4DF358BE673E60 /* Build configuration list for PBXProject "Farglow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E0B9945127E237AE2C2520E /* Debug */,
+				6D03D0D8BA803A27E0468C9C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A72A4D01CA75A66066E3BF6A /* Build configuration list for PBXNativeTarget "FarglowUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F68F6004F540F14B4411A596 /* Debug */,
+				A0B9EB8CF773D7077B8FCEF0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A9E886CEB455733F69DF2316 /* Build configuration list for PBXNativeTarget "FarglowTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E797CF09D3096E4BF9B634B /* Debug */,
+				EF9773C19D878538ACBFF3E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F67EE9C0C2B7F74E8308F700 /* Build configuration list for PBXNativeTarget "Farglow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C415C445D69CDD19280EE00 /* Debug */,
+				AEA86BD61CC5C079AD4B1C16 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 149A55F02630EB0979707BE3 /* Project object */;
+}

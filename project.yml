@@ -1,4 +1,4 @@
-name: TailVNC
+name: Farglow
 options:
   bundleIdPrefix: com.sancerio
   deploymentTarget:
@@ -13,19 +13,19 @@ settings:
     DEVELOPMENT_TEAM: FZZ26XMXRC
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
-  TailVNC:
+  Farglow:
     type: application
     platform: iOS
     sources:
-      - path: TailVNC
+      - path: Farglow
     info:
-      path: TailVNC/Info.plist
+      path: Farglow/Info.plist
       properties:
-        CFBundleDisplayName: TailVNC
+        CFBundleDisplayName: Farglow
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: TailVNC connects directly to computers on your private network.
+        NSLocalNetworkUsageDescription: Farglow connects directly to computers on your private network.
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -40,45 +40,45 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_OBJC_BRIDGING_HEADER: TailVNC/BridgingHeader.h
+        SWIFT_OBJC_BRIDGING_HEADER: Farglow/BridgingHeader.h
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc
-        PRODUCT_NAME: TailVNC
+        PRODUCT_NAME: Farglow
         TARGETED_DEVICE_FAMILY: "1,2"
         OTHER_LDFLAGS: "$(inherited) -lz"
-  TailVNCTests:
+  FarglowTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: TailVNCTests
+      - path: FarglowTests
       - path: Purchases.storekit
         buildPhase: resources
     dependencies:
-      - target: TailVNC
+      - target: Farglow
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.tests
         GENERATE_INFOPLIST_FILE: YES
-  TailVNCUITests:
+  FarglowUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: TailVNCUITests
+      - path: FarglowUITests
     dependencies:
-      - target: TailVNC
+      - target: Farglow
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  TailVNC:
+  Farglow:
     build:
       targets:
-        TailVNC: all
-        TailVNCTests: [test]
-        TailVNCUITests: [test]
+        Farglow: all
+        FarglowTests: [test]
+        FarglowUITests: [test]
     run:
       storeKitConfiguration: Purchases.storekit
     test:
       targets:
-        - TailVNCTests
-        - TailVNCUITests
+        - FarglowTests
+        - FarglowUITests

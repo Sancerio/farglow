@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 final class AppleRSAAuthenticationTests: XCTestCase {
     func testBuildsDecryptableAppleCredentialPacket() throws {

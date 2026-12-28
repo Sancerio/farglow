@@ -1,17 +1,18 @@
 <div align="center">
 
-<img src="docs/icon.png" width="112" alt="TailVNC app icon">
+<img src="docs/icon.png" width="112" alt="Farglow app icon">
 
-# TailVNC
+# Farglow
 
 **Your Mac on your iPhone, with a trackpad that feels like one.**
 
-A free, open-source VNC app for iPhone and iPad.<br>
+A free, open-source VNC app for iPhone and iPad. Formerly **TailVNC**.<br>
+Reach your Mac at home, or from anywhere over Tailscale or another private network.<br>
 No account, no cloud relay, no tracking, nothing to install on the Mac.
 
-[![iOS CI](https://github.com/Sancerio/tailvnc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sancerio/tailvnc/actions/workflows/ci.yml)
+[![iOS CI](https://github.com/Sancerio/farglow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sancerio/farglow/actions/workflows/ci.yml)
 
-<img src="docs/demo.webp" width="100%" alt="A recording of TailVNC. Light circles a Mac mini while it connects. A finger on the trackpad moves the Mac's pointer and ticks off a to-do. A finger on the dial scrolls the list. Then the keyboard opens under the trackpad, a command is typed, and it runs on the Mac.">
+<img src="docs/demo.webp" width="100%" alt="A recording of Farglow. Light circles a Mac mini while it connects. A finger on the trackpad moves the Mac's pointer and ticks off a to-do. A finger on the dial scrolls the list. Then the keyboard opens under the trackpad, a command is typed, and it runs on the Mac.">
 
 <sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).</sub>
 
@@ -64,7 +65,7 @@ It takes about two minutes. Your iPhone has to reach the Mac over a private netw
 2. On the Mac, open **System Settings → General → Sharing** and turn on
    **Screen Sharing**.
 3. Open its details and keep **Allow access for** to the people who need it.
-4. In TailVNC, tap **+** and enter the Mac's Tailscale name or address (usually
+4. In Farglow, tap **+** and enter the Mac's Tailscale name or address (usually
    `100.x.x.x`), then your Mac user name and password.
 
 > [!IMPORTANT]
@@ -76,13 +77,13 @@ that uses only eight characters and can't unlock a locked Mac.
 
 ## Privacy and security
 
-TailVNC talks straight to your computer, and collects nothing about you. The full
+Farglow talks straight to your computer, and collects nothing about you. The full
 [privacy policy](PRIVACY.md) is short.
 
 <details>
 <summary><b>What is and isn't protected</b></summary>
 
-Classic VNC does not encrypt the framebuffer stream. TailVNC should only be
+Classic VNC does not encrypt the framebuffer stream. Farglow should only be
 used inside a trusted encrypted tunnel such as Tailscale, WireGuard, or an SSH
 tunnel. Never expose TCP port 5900 directly to the public internet.
 
@@ -90,7 +91,7 @@ Mac Login encrypts the username and password during authentication, but it
 does not encrypt the later framebuffer session or independently verify the
 Mac's public key. Treat the private network tunnel as the primary security
 boundary. Standard VNC authentication uses only the first eight password
-bytes and cannot log in to a locked macOS account. TailVNC stores remembered
+bytes and cannot log in to a locked macOS account. Farglow stores remembered
 credentials with
 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; it does not sync the
 credentials through iCloud.
@@ -118,8 +119,8 @@ Requirements:
 brew install xcodegen
 xcodegen generate
 xcodebuild \
-  -project TailVNC.xcodeproj \
-  -scheme TailVNC \
+  -project Farglow.xcodeproj \
+  -scheme Farglow \
   -sdk iphonesimulator \
   CODE_SIGNING_ALLOWED=NO \
   build
@@ -132,8 +133,8 @@ request end to end.
 GitHub Actions also runs the unit, protocol integration, and UI tests on every
 push and pull request.
 
-To run on a physical iPhone, open `TailVNC.xcodeproj`, select your Apple
-development team for the TailVNC target, and run it on the connected device.
+To run on a physical iPhone, open `Farglow.xcodeproj`, select your Apple
+development team for the Farglow target, and run it on the connected device.
 
 ### Releasing to TestFlight
 
@@ -150,15 +151,15 @@ TestFlight builds expire after 90 days.
 <details>
 <summary><b>How it works inside</b></summary>
 
-TailVNC speaks RFB 3.8, and Apple's `RFB 003.889` with Mac account sign-in (security type
+Farglow speaks RFB 3.8, and Apple's `RFB 003.889` with Mac account sign-in (security type
 33). It reads ZRLE and Zlib from Macs, Tight and JPEG from servers that offer them, and
 raw pixels from the rest.
 
 macOS Screen Sharing has no Tight encoder. A client that offers only Tight receives
-uncompressed pixels, so TailVNC asks Apple servers for ZRLE. The Low data mode also
+uncompressed pixels, so Farglow asks Apple servers for ZRLE. The Low data mode also
 drops to 15-bit color on Macs, because Apple ignores the Tight quality hints.
 
-A VNC wheel click moves a Mac by a single pixel. TailVNC instead sends the scroll
+A VNC wheel click moves a Mac by a single pixel. Farglow instead sends the scroll
 message Apple's own viewer uses (type 23), which carries exact distances and
 momentum. Apple does not document it, so **Scrolling → Mac trackpad scrolling**
 turns it off if a Mac does not respond.

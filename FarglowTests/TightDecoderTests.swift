@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 final class TightDecoderTests: XCTestCase {
     func testDecodesFillRectangle() async throws {

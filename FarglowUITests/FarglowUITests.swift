@@ -1,6 +1,6 @@
 import XCTest
 
-final class TailVNCUITests: XCTestCase {
+final class FarglowUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait

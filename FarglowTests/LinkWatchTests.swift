@@ -1,5 +1,5 @@
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 final class LinkWatchTests: XCTestCase {
     func testAStillScreenIsLeftAlone() {

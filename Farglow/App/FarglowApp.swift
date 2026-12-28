@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct TailVNCApp: App {
+struct FarglowApp: App {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
             for key in [

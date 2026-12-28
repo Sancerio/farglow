@@ -1,5 +1,5 @@
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 /// Compresses like a server does: one stream for the session, flushed per rectangle.
 final class ZlibFixture {

@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 @MainActor
 final class CaptureTextFieldTests: XCTestCase {

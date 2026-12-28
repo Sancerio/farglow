@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Archives TailVNC and uploads it to TestFlight.
+# Archives Farglow and uploads it to TestFlight.
 #
 # Needs ASC_KEY_ID and ASC_ISSUER_ID with a matching AuthKey_<id>.p8, an Apple
 # Distribution certificate, and an App Store profile named "TailVNC App Store".
@@ -14,7 +14,7 @@ key="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8}
 keychain="${SIGNING_KEYCHAIN:-$HOME/Library/Keychains/login.keychain-db}"
 build="${BUILD_DIR:-build/testflight}"
 work="$build/ipa"
-app="$work/Payload/TailVNC.app"
+app="$work/Payload/Farglow.app"
 
 profile=""
 for candidate in "$HOME/Library/MobileDevice/Provisioning Profiles"/*.mobileprovision(N); do
@@ -27,8 +27,8 @@ done
 [[ -n "$profile" ]] || { echo "No 'TailVNC App Store' profile installed" >&2; exit 1; }
 
 xcodegen generate --quiet
-xcodebuild -project TailVNC.xcodeproj -scheme TailVNC -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$build/TailVNC.xcarchive" \
+xcodebuild -project Farglow.xcodeproj -scheme Farglow -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "$build/Farglow.xcarchive" \
   -allowProvisioningUpdates -authenticationKeyPath "$key" \
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) APP_STORE' \
@@ -36,7 +36,7 @@ xcodebuild -project TailVNC.xcodeproj -scheme TailVNC -configuration Release \
 
 rm -rf "$work"
 mkdir -p "$work/Payload"
-ditto "$build/TailVNC.xcarchive/Products/Applications/TailVNC.app" "$app"
+ditto "$build/Farglow.xcarchive/Products/Applications/Farglow.app" "$app"
 cp "$profile" "$app/embedded.mobileprovision"
 security cms -D -i "$profile" | plutil -extract Entitlements xml1 -o "$build/entitlements.plist" -
 # The profile allows a wildcard group; the app uses only its own default one.
@@ -50,7 +50,7 @@ codesign -f --timestamp --generate-entitlement-der -s "$identity" --keychain "$k
 codesign --verify --strict --deep "$app"
 
 version="$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
-ipa="${build:A}/TailVNC-$version.ipa"
+ipa="${build:A}/Farglow-$version.ipa"
 rm -f "$ipa"
 (cd "$work" && zip -qry "$ipa" Payload)
 echo "Signed $ipa"

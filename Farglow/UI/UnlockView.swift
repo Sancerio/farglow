@@ -10,7 +10,7 @@ struct UnlockView: View {
     let onClose: () -> Void
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    static let privacyPolicy = URL(string: "https://github.com/Sancerio/tailvnc/blob/main/PRIVACY.md")!
+    static let privacyPolicy = URL(string: "https://github.com/Sancerio/farglow/blob/main/PRIVACY.md")!
 
     var body: some View {
         let isShort = verticalSizeClass == .compact
@@ -50,7 +50,7 @@ struct UnlockView: View {
                 .accessibilityIdentifier("unlockTitle")
             Text(license.isOver
                 ? "You get 30 minutes free every day, and they’re back tomorrow. Or pay once and never see a limit again."
-                : "TailVNC is free for 30 minutes a day, counted only while you’re connected. Pay once to remove the limit.")
+                : "Farglow is free for 30 minutes a day, counted only while you’re connected. Pay once to remove the limit.")
                 .foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.center)

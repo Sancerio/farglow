@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FD690EE12B4D5E63BF378C6D"
-               BuildableName = "TailVNC.app"
-               BlueprintName = "TailVNC"
-               ReferencedContainer = "container:TailVNC.xcodeproj">
+               BlueprintIdentifier = "9DF1FCB43BF712E897D55728"
+               BuildableName = "Farglow.app"
+               BlueprintName = "Farglow"
+               ReferencedContainer = "container:Farglow.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CE77E5073AFF072C66FB57BB"
-               BuildableName = "TailVNCTests.xctest"
-               BlueprintName = "TailVNCTests"
-               ReferencedContainer = "container:TailVNC.xcodeproj">
+               BlueprintIdentifier = "27AD5DFA9E622535254CF1D7"
+               BuildableName = "FarglowTests.xctest"
+               BlueprintName = "FarglowTests"
+               ReferencedContainer = "container:Farglow.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -43,10 +43,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5F029AE3188C22A7BDFF3297"
-               BuildableName = "TailVNCUITests.xctest"
-               BlueprintName = "TailVNCUITests"
-               ReferencedContainer = "container:TailVNC.xcodeproj">
+               BlueprintIdentifier = "167153780A203396FB1DE619"
+               BuildableName = "FarglowUITests.xctest"
+               BlueprintName = "FarglowUITests"
+               ReferencedContainer = "container:Farglow.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -60,10 +60,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD690EE12B4D5E63BF378C6D"
-            BuildableName = "TailVNC.app"
-            BlueprintName = "TailVNC"
-            ReferencedContainer = "container:TailVNC.xcodeproj">
+            BlueprintIdentifier = "9DF1FCB43BF712E897D55728"
+            BuildableName = "Farglow.app"
+            BlueprintName = "Farglow"
+            ReferencedContainer = "container:Farglow.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -72,10 +72,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CE77E5073AFF072C66FB57BB"
-               BuildableName = "TailVNCTests.xctest"
-               BlueprintName = "TailVNCTests"
-               ReferencedContainer = "container:TailVNC.xcodeproj">
+               BlueprintIdentifier = "27AD5DFA9E622535254CF1D7"
+               BuildableName = "FarglowTests.xctest"
+               BlueprintName = "FarglowTests"
+               ReferencedContainer = "container:Farglow.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -83,10 +83,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5F029AE3188C22A7BDFF3297"
-               BuildableName = "TailVNCUITests.xctest"
-               BlueprintName = "TailVNCUITests"
-               ReferencedContainer = "container:TailVNC.xcodeproj">
+               BlueprintIdentifier = "167153780A203396FB1DE619"
+               BuildableName = "FarglowUITests.xctest"
+               BlueprintName = "FarglowUITests"
+               ReferencedContainer = "container:Farglow.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -107,10 +107,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD690EE12B4D5E63BF378C6D"
-            BuildableName = "TailVNC.app"
-            BlueprintName = "TailVNC"
-            ReferencedContainer = "container:TailVNC.xcodeproj">
+            BlueprintIdentifier = "9DF1FCB43BF712E897D55728"
+            BuildableName = "Farglow.app"
+            BlueprintName = "Farglow"
+            ReferencedContainer = "container:Farglow.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -129,10 +129,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD690EE12B4D5E63BF378C6D"
-            BuildableName = "TailVNC.app"
-            BlueprintName = "TailVNC"
-            ReferencedContainer = "container:TailVNC.xcodeproj">
+            BlueprintIdentifier = "9DF1FCB43BF712E897D55728"
+            BuildableName = "Farglow.app"
+            BlueprintName = "Farglow"
+            ReferencedContainer = "container:Farglow.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

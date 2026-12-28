@@ -3,7 +3,7 @@ import Foundation
 import Network
 import Security
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 final class RFBClientIntegrationTests: XCTestCase {
     func testNegotiatesVNCAuthenticationAndReceivesTightFrame() async throws {

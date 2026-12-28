@@ -1,6 +1,6 @@
 import StoreKitTest
 import XCTest
-@testable import TailVNC
+@testable import Farglow
 
 final class FreeTimeTests: XCTestCase {
     private var calendar: Calendar = {

@@ -1,4 +1,4 @@
-"""Draws the TailVNC icon: a pointer with a flowing tail. Writes AppIcon.svg."""
+"""Draws the Farglow icon: a pointer with a flowing tail. Writes AppIcon.svg."""
 from math import hypot
 from pathlib import Path
 

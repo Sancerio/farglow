@@ -1,6 +1,6 @@
 import Foundation
 
-/// The two client pixel formats TailVNC negotiates. Both are little-endian.
+/// The two client pixel formats Farglow negotiates. Both are little-endian.
 enum RFBPixelFormat: Equatable, Sendable {
     /// 32 bits per pixel, 8 bits per channel, laid out in memory as B G R X.
     case fullColor
