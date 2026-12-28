@@ -1,48 +1,85 @@
+<div align="center">
+
+<img src="docs/icon.png" width="112" alt="TailVNC app icon">
+
 # TailVNC
 
-TailVNC is a small, open-source VNC client for iPhone and iPad. It is designed
-for direct connections to computers that are already reachable through a
-private network such as Tailscale.
+**Your Mac on your iPhone, with a trackpad that feels like one.**
 
-![Four iPhone screens: a Mac mini shown as a lit display with a Connect button, light circling the display while it connects, the Mac's screen above a trackpad with a trail of light behind a finger, and the keyboard with a row of Mac keys.](docs/screens.jpg)
+A free, open-source VNC app for iPhone and iPad.<br>
+No account, no cloud relay, no tracking, nothing to install on the Mac.
 
-There is no TailVNC account, cloud relay, analytics SDK, or companion agent.
-The app speaks the Remote Framebuffer (RFB) protocol directly to the server.
+[![iOS CI](https://github.com/Sancerio/tailvnc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sancerio/tailvnc/actions/workflows/ci.yml)
 
-## Status
+<img src="docs/demo.webp" width="100%" alt="A recording of TailVNC. Light circles a Mac mini while it connects. A finger on the trackpad moves the Mac's pointer and ticks off a to-do. A finger on the dial scrolls the list. Then the keyboard opens under the trackpad, a command is typed, and it runs on the Mac.">
 
-TailVNC is an early MVP. It currently targets the smallest useful feature set:
+<sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).</sub>
 
-- RFB 3.8 negotiation plus Apple's `RFB 003.889` account-authentication path
-- Apple RSA/AES Mac account authentication (security type 33)
-- standard VNC challenge-response authentication as a legacy fallback
-- ZRLE and Zlib compressed updates from macOS, Tight/JPEG from servers that offer
-  it, and a raw fallback
-- a laptop layout in portrait: the Mac's screen on top, a trackpad below with
-  click buttons and a one-finger scroll dial
-- full-screen landscape with a small toolbar that folds away, and a choice of
-  **trackpad** (slide to move the pointer) or **touch** (tap where you want to click)
-- pixel-precise scrolling with momentum on Macs, and wheel clicks elsewhere
-- right-click, drag, pinch zoom, three-finger swipes for Mission Control and
-  Spaces, and a one-tap zoom that follows the pointer
-- a key row with sticky ⌘ ⌥ ⌃ ⇧, arrows, and function keys, plus a shortcuts menu
-- hardware keyboard shortcuts
-- saved computers shown as displays with their last screen, lit when the computer
-  answers, and passwords kept in the iOS Keychain
-- a check while you type an address that something answers there
-- automatic reconnection after a dropped network or a trip to another app
-- direct host, MagicDNS name, or IP address connections
+</div>
 
-macOS Screen Sharing has no Tight encoder. A client that offers only Tight receives
-uncompressed pixels, so TailVNC asks Apple servers for ZRLE. The Low data mode also
-drops to 15-bit color on Macs, because Apple ignores the Tight quality hints.
+## Why it's nice to use
 
-A VNC wheel click moves a Mac by a single pixel. TailVNC instead sends the scroll
-message Apple's own viewer uses (type 23), which carries exact distances and
-momentum. Apple does not document it, so **Scrolling → Mac trackpad scrolling**
-turns it off if a Mac does not respond.
+- **A laptop in your hand.** The Mac's screen sits on top and a trackpad below, with
+  click buttons and a scroll dial you turn with one finger.
+- **Type without losing the pointer.** The trackpad stays above the keyboard, next to
+  a row of Mac keys: ⌘ ⌥ ⌃ ⇧, esc, tab, arrows and F1 to F12.
+- **Scrolling that feels like a Mac.** It moves pixel by pixel and glides to a stop.
+- **Hold it sideways for the full screen.** Use it as a trackpad, or tap right where you
+  want to click.
+- **It keeps up.** It reconnects by itself after a dropped network or a trip to another
+  app, and recovers if the picture freezes.
+- **You see which computers are awake.** Each one is a small display showing the last
+  screen you saw.
 
-## Threat model
+![Four iPhone screens: a Mac mini shown as a lit display with a Connect button, light circling the display while it connects, the Mac's screen above a trackpad with a trail of light behind a finger, and the same trackpad above the keyboard and a row of Mac keys.](docs/screens.jpg)
+
+<details>
+<summary><b>Everything else it does</b></summary>
+
+- Right-click, drag, pinch to zoom, and a one-tap zoom that follows the pointer
+- Three-finger swipes for Mission Control and Spaces, and a menu of common shortcuts
+- Shortcuts from a hardware keyboard
+- Sign in with your Mac account, or with a VNC password for other servers
+- Passwords kept in the iPhone's Keychain
+- A check, while you type an address, that something answers there
+- A low data mode for slow connections
+- Works with a host name, a Tailscale MagicDNS name, or an IP address
+
+</details>
+
+## Get it
+
+**TestFlight:** the public beta is waiting for Apple's review. The invite link will be
+here as soon as it's approved.
+
+**Now:** [build it with Xcode](#build-it-yourself) and run it on your own iPhone. It needs
+iOS 17 or newer.
+
+## Set up your Mac
+
+It takes about two minutes. Your iPhone has to reach the Mac over a private network, and
+[Tailscale](https://tailscale.com) is an easy way to do that.
+
+1. Install Tailscale on the Mac and the iPhone, and sign in on both.
+2. On the Mac, open **System Settings → General → Sharing** and turn on
+   **Screen Sharing**.
+3. Open its details and keep **Allow access for** to the people who need it.
+4. In TailVNC, tap **+** and enter the Mac's Tailscale name or address (usually
+   `100.x.x.x`), then your Mac user name and password.
+
+> [!IMPORTANT]
+> Never open port 5900 to the internet or forward it on your router. VNC doesn't encrypt
+> the picture, so the private network is what keeps it private.
+
+You don't need **VNC viewers may control screen with password**. It's an older sign-in
+that uses only eight characters and can't unlock a locked Mac.
+
+## Privacy and security
+
+TailVNC talks straight to your computer and to nothing else.
+
+<details>
+<summary><b>What is and isn't protected</b></summary>
 
 Classic VNC does not encrypt the framebuffer stream. TailVNC should only be
 used inside a trusted encrypted tunnel such as Tailscale, WireGuard, or an SSH
@@ -66,21 +103,9 @@ computer.
 
 See [SECURITY.md](SECURITY.md) for the security policy and current limitations.
 
-## macOS setup
+</details>
 
-1. Install and connect Tailscale on the Mac and iPhone.
-2. On the Mac, open **System Settings → General → Sharing**.
-3. Turn on **Screen Sharing**.
-4. Open its details and keep **Allow access for** limited to the intended users.
-5. Use TailVNC's recommended **Mac Login** mode with an allowed macOS account.
-   Only enable **VNC viewers may control screen with password** if you need the
-   legacy compatibility mode; it cannot unlock the Mac login screen.
-6. Do not forward port 5900 on the router.
-
-In TailVNC, connect to the Mac's Tailscale IP (usually `100.x.x.x`) or its
-MagicDNS name on port `5900`.
-
-## Build
+## Build it yourself
 
 Requirements:
 
@@ -109,7 +134,7 @@ push and pull request.
 To run on a physical iPhone, open `TailVNC.xcodeproj`, select your Apple
 development team for the TailVNC target, and run it on the connected device.
 
-### TestFlight
+### Releasing to TestFlight
 
 Raise `CURRENT_PROJECT_VERSION` in `project.yml`, then run:
 
@@ -121,7 +146,21 @@ It archives, signs, and uploads with an App Store Connect API key stored in
 `~/.appstoreconnect/private_keys/`. The comments in the script list what else it needs. Internal testers get the build automatically.
 TestFlight builds expire after 90 days.
 
-## Architecture
+<details>
+<summary><b>How it works inside</b></summary>
+
+TailVNC speaks RFB 3.8, and Apple's `RFB 003.889` with Mac account sign-in (security type
+33). It reads ZRLE and Zlib from Macs, Tight and JPEG from servers that offer them, and
+raw pixels from the rest.
+
+macOS Screen Sharing has no Tight encoder. A client that offers only Tight receives
+uncompressed pixels, so TailVNC asks Apple servers for ZRLE. The Low data mode also
+drops to 15-bit color on Macs, because Apple ignores the Tight quality hints.
+
+A VNC wheel click moves a Mac by a single pixel. TailVNC instead sends the scroll
+message Apple's own viewer uses (type 23), which carries exact distances and
+momentum. Apple does not document it, so **Scrolling → Mac trackpad scrolling**
+turns it off if a Mac does not respond.
 
 - `RFBClient` owns the TCP connection and protocol state machine.
 - `VNCAuthentication` implements the standard DES challenge response in pure
@@ -142,12 +181,18 @@ TestFlight builds expire after 90 days.
 - `KeychainStore` is the only persistence layer for credentials, and
   `ScreenPreview` keeps the last picture of each computer.
 
-## Roadmap
+</details>
 
-- clipboard sync controls
-- multi-display selection
-- measured adaptive quality based on observed throughput
+## What's next
 
-Contributions are welcome. Please keep new dependencies and network services
-out of the default path unless they materially improve security or
-interoperability.
+- Copy and paste between the phone and the Mac
+- Choosing between several displays
+- Picture quality that adapts to the connection
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md). Please keep new dependencies and network services out
+of the default path unless they clearly improve security or compatibility.
+
+Released under the [MIT License](LICENSE).
