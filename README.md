@@ -4,7 +4,7 @@ TailVNC is a small, open-source VNC client for iPhone and iPad. It is designed
 for direct connections to computers that are already reachable through a
 private network such as Tailscale.
 
-![Four iPhone screens: a Mac mini shown as a lit display with a Connect button, light circling the display while it connects, the Mac's screen above a trackpad with a trail of light behind a finger, and the keyboard with a row of Mac keys.](docs/screens.jpg)
+![Four iPhone screens: a Mac mini shown as a lit display with a Connect button, light circling the display while it connects, the Mac's screen above a trackpad with a trail of light behind a finger, and the same trackpad above the keyboard and a row of Mac keys.](docs/screens.jpg)
 
 There is no TailVNC account, cloud relay, analytics SDK, or companion agent.
 The app speaks the Remote Framebuffer (RFB) protocol directly to the server.

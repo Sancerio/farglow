@@ -251,7 +251,10 @@ final class RFBClient: @unchecked Sendable {
     }
 
     private func checkLink() {
-        let (step, pointer) = watchLock.withLock { (watch.check(at: Self.now), pointer) }
+        watchLock.lock()
+        let step = watch.check(at: Self.now)
+        let pointer = self.pointer
+        watchLock.unlock()
         switch step {
         case .wait:
             break
