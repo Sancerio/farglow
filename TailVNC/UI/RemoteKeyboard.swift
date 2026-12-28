@@ -210,11 +210,20 @@ enum HardwareKey {
     }()
 }
 
+/// The return key never reaches `insertText`: a text field asks its delegate instead.
+private final class ReturnKeyRelay: NSObject, UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        (textField as? CaptureTextField)?.onReturn?()
+        return false
+    }
+}
+
 final class CaptureTextField: UITextField {
     var onText: ((String) -> Void)?
     var onDelete: (() -> Void)?
     var onReturn: (() -> Void)?
     var onHardwareKey: (([RemoteModifier], UInt32) -> Void)?
+    private let returnKeyRelay = ReturnKeyRelay()
     private var isFlushingBufferedText = false
     private var keyboardRequested = false
     private var activationAttempt = 0
@@ -267,6 +276,7 @@ final class CaptureTextField: UITextField {
     }
 
     func installInputBridge() {
+        delegate = returnKeyRelay
         addTarget(self, action: #selector(flushBufferedText), for: .editingChanged)
         NotificationCenter.default.addObserver(
             self,

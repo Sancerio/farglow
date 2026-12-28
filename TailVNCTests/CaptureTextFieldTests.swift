@@ -89,6 +89,19 @@ final class CaptureTextFieldTests: XCTestCase {
         XCTAssertTrue(forwarded.isEmpty)
     }
 
+    func testTheKeyboardsReturnKeyIsForwardedAndKeepsTheKeyboardUp() throws {
+        let field = CaptureTextField()
+        var returnCount = 0
+        field.onReturn = { returnCount += 1 }
+        field.installInputBridge()
+
+        // What UIKit calls when Return is pressed on the keyboard.
+        let staysOpen = try XCTUnwrap(field.delegate?.textFieldShouldReturn?(field)) == false
+
+        XCTAssertTrue(staysOpen)
+        XCTAssertEqual(returnCount, 1)
+    }
+
     func testDeleteRepeatsWhileFieldIsEmpty() {
         XCTAssertTrue(CaptureTextField().hasText)
     }
