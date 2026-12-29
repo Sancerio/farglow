@@ -66,6 +66,7 @@
 		D59088B948445373D95E8670 /* TouchSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F88A24DD95BF3DC3BE52FF /* TouchSurfaceView.swift */; };
 		E78A4320069AAB44B3CA1FBE /* MacKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A779E4FBC0F6170779E9F50E /* MacKeyboard.swift */; };
 		E89D286886E99E601DE72106 /* RFBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF560ED3F2F306AC2E5871B9 /* RFBClient.swift */; };
+		FCDA472F13BDF1B14F9150E1 /* ConnectionGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45FE24D276289F6B899B4F69 /* ConnectionGuide.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,6 +99,7 @@
 		2586E95F974CA85D0E5A555D /* FreeTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeTimeTests.swift; sourceTree = "<group>"; };
 		2E8EC8A6F1CD4BA2B3F4EE48 /* RFBFrameBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBFrameBuffer.swift; sourceTree = "<group>"; };
 		4176CA7FD203516EA8056C6C /* MacKeyboardLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacKeyboardLayoutTests.swift; sourceTree = "<group>"; };
+		45FE24D276289F6B899B4F69 /* ConnectionGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionGuide.swift; sourceTree = "<group>"; };
 		4795CB3D13659FEDEA11AF0A /* RemoteCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCanvasView.swift; sourceTree = "<group>"; };
 		49EA6EC5732221C760C6343E /* RemoteKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteKey.swift; sourceTree = "<group>"; };
 		53AAD82C67BD8D0F4F932DE1 /* RFBZlibStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBZlibStream.swift; sourceTree = "<group>"; };
@@ -158,6 +160,7 @@
 			children = (
 				B4183B0376688B81C694001D /* ComputerEditor.swift */,
 				A0E386177881CA338382900F /* ComputersView.swift */,
+				45FE24D276289F6B899B4F69 /* ConnectionGuide.swift */,
 				7AAD0B49ECC8B877D133C877 /* GestureGuide.swift */,
 				CB64130F36FB951AE603C10A /* License.swift */,
 				F2296239896B665DEE3D0970 /* MacDisplay.swift */,
@@ -442,6 +445,7 @@
 				C34E793C268C756A6FA9E817 /* ByteCoding.swift in Sources */,
 				45EF3D5EB889ABB7C05D4E3A /* ComputerEditor.swift in Sources */,
 				2245B7C58BBE9F3AB8A47D0D /* ComputersView.swift in Sources */,
+				FCDA472F13BDF1B14F9150E1 /* ConnectionGuide.swift in Sources */,
 				30A675421FAFC48124F2E612 /* ContentView.swift in Sources */,
 				4A8A7A51A2A454845BE073A8 /* DES.swift in Sources */,
 				48B1A101D9BDFC5AAB51574B /* FreeTime.swift in Sources */,

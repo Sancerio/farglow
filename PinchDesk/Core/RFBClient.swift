@@ -36,9 +36,9 @@ enum RFBClientError: LocalizedError {
         case .connectionFailed(let message):
             return "Connection failed: \(message)"
         case .unreachable:
-            return "Can’t reach this computer. Check that Tailscale is connected on both devices, and that Screen Sharing is on."
+            return "Can’t reach this computer. Check that both devices are on the same Wi-Fi or VPN, and that Screen Sharing is on."
         case .timedOut:
-            return "The computer didn’t answer. Check that it’s awake and that Tailscale is connected on both devices."
+            return "The computer didn’t answer. Check that it’s awake, and that both devices are on the same Wi-Fi or VPN."
         case .unexpectedEndOfStream:
             return "The Mac closed the connection. Try again in a moment."
         case .invalidProtocolVersion(let value):

@@ -224,6 +224,7 @@ struct ComputersView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     // Room for two lines, so nothing moves when the words change.
                     .frame(minHeight: 48, alignment: .top)
+                ConnectionGuideButton(title: "How to connect", isOffered: needsHelp)
                 if store.computers.count > 1 { pageDots }
             }
             .frame(maxWidth: 460)
@@ -251,7 +252,7 @@ struct ComputersView: View {
                 }
                 .accessibilityElement(children: .combine)
             case .silent:
-                Text("Not answering. It may be asleep, or Tailscale may be off.")
+                Text("Not answering. It may be asleep or on another network.")
             }
         }
     }
@@ -341,6 +342,12 @@ struct ComputersView: View {
         return message
     }
 
+    /// The selected computer can't be reached, so offer the guide.
+    private var needsHelp: Bool {
+        guard !isConnecting, let selected else { return false }
+        return failure != nil || monitor.state(of: selected) == .silent
+    }
+
     private func light(of computer: SavedComputer) -> MacDisplay.Light {
         if isConnecting { return session.computer?.id == computer.id ? .connecting : .off }
         switch monitor.state(of: computer) {
@@ -408,6 +415,7 @@ private struct WelcomeView: View {
                     .buttonStyle(ProminentButtonStyle())
                     .accessibilityIdentifier("addComputerButton")
                     .padding(.top, 26)
+                ConnectionGuideButton(title: "How to connect")
             }
             .frame(maxWidth: 420)
         }

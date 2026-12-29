@@ -32,6 +32,42 @@ final class PinchDeskUITests: XCTestCase {
         XCTAssertTrue(app.buttons["computer-example.test"].waitForExistence(timeout: 5))
     }
 
+    func testTheConnectionGuideIsInReachBeforeAndAfterAddingAComputer() {
+        let app = launch(remote: false)
+        let guide = app.buttons["connectionGuideButton"]
+        let done = app.buttons["connectionGuideDone"]
+        XCTAssertTrue(guide.waitForExistence(timeout: 5))
+        keepScreenshot("welcome")
+        guide.tap()
+        XCTAssertTrue(app.staticTexts["Away from home"].waitForExistence(timeout: 5))
+        keepScreenshot("connection-guide")
+        app.swipeUp()
+        keepScreenshot("connection-guide-end")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+
+        app.buttons["addComputerButton"].tap()
+        XCTAssertTrue(app.textFields["hostField"].waitForExistence(timeout: 5))
+        keepScreenshot("editor")
+        app.buttons["Where do I find the address?"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+        fillIn(app, host: "example.test")
+
+        // Nothing answers at that address, so the guide is offered again.
+        let help = app.buttons["How to connect"]
+        XCTAssertTrue(help.waitForExistence(timeout: 20))
+        XCTAssertTrue(help.isHittable)
+        keepScreenshot("not-answering")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCTAssertTrue(app.buttons["connectToSelectedButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(help.isHittable)
+        XCTAssertTrue(app.buttons["connectToSelectedButton"].isHittable)
+        keepScreenshot("not-answering-sideways")
+    }
+
     func testSwipingTurnsToTheNextComputerWithoutConnecting() {
         let app = launch(remote: false)
         for host in ["one.test", "two.test"] {

@@ -113,7 +113,7 @@ final class RFBClientIntegrationTests: XCTestCase {
         client.onStatus = { status in
             guard case .failed(let message, let retryable) = status else { return }
             XCTAssertTrue(retryable)
-            XCTAssertTrue(message.contains("Tailscale"), message)
+            XCTAssertTrue(message.contains("same Wi-Fi or VPN"), message)
             failed.fulfill()
         }
         // Port 1 has no listener on the loopback interface.

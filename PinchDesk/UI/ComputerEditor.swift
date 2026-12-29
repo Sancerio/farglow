@@ -127,7 +127,7 @@ struct ComputerEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             FieldGroup {
                 HStack(spacing: 10) {
-                    TextField("Address", text: $computer.host, prompt: Text("Tailscale name or 100.x.x.x"))
+                    TextField("Address", text: $computer.host, prompt: Text("My-Mac.local or 100.x.x.x"))
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .focused($focus, equals: .host)
@@ -154,12 +154,14 @@ struct ComputerEditor: View {
                 }
             }
             if isAnswering == false {
-                Text("Nothing answers here yet. Check the address, that the Mac is awake, and that Screen Sharing is on.")
+                Text("Nothing answers here yet. Check the address, that the Mac is awake with Screen Sharing on, and that both are on the same Wi-Fi or VPN.")
                     .font(.footnote)
                     .foregroundStyle(.orange)
                     .padding(.horizontal, 16)
                     .accessibilityIdentifier("addressHint")
             }
+            ConnectionGuideButton(title: "Where do I find the address?", isOffered: isAnswering != true)
+                .padding(.horizontal, 16)
         }
         .animation(.snappy, value: isAnswering)
     }
