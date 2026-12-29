@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve Farglow.
+Thank you for helping improve PinchDesk.
 
 1. Open an issue describing the interoperability problem or feature.
 2. Keep protocol changes covered by unit tests.
