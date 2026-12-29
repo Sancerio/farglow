@@ -41,11 +41,15 @@ final class PinchDeskUITests: XCTestCase {
         guide.tap()
         let wifi = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'same Wi-Fi'")).firstMatch
         XCTAssertTrue(wifi.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.links["Get Tailscale"].exists)
+        // iOS versions disagree on whether a link counts as a link or a button.
+        let tailscale = app.descendants(matching: .any)["Get Tailscale"].firstMatch
+        let wireGuard = app.descendants(matching: .any)["Get WireGuard"].firstMatch
+        XCTAssertFalse(tailscale.exists)
         keepScreenshot("connection-guide-home")
         app.buttons["Away"].tap()
-        XCTAssertTrue(app.links["Get Tailscale"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.links["Get WireGuard"].isHittable)
+        XCTAssertTrue(tailscale.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(wireGuard.isHittable)
+        print("GUIDE LINK TYPE \(tailscale.elementType.rawValue)")
         keepScreenshot("connection-guide-away")
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCUIDevice.shared.orientation = .landscapeLeft
