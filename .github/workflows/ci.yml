@@ -26,8 +26,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Farglow.xcodeproj \
-            -scheme Farglow \
+            -project PinchDesk.xcodeproj \
+            -scheme PinchDesk \
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             CODE_SIGNING_ALLOWED=NO \
             test

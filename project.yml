@@ -1,4 +1,4 @@
-name: Farglow
+name: PinchDesk
 options:
   bundleIdPrefix: com.sancerio
   deploymentTarget:
@@ -13,19 +13,19 @@ settings:
     DEVELOPMENT_TEAM: FZZ26XMXRC
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
-  Farglow:
+  PinchDesk:
     type: application
     platform: iOS
     sources:
-      - path: Farglow
+      - path: PinchDesk
     info:
-      path: Farglow/Info.plist
+      path: PinchDesk/Info.plist
       properties:
-        CFBundleDisplayName: Farglow
+        CFBundleDisplayName: PinchDesk
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: Farglow connects directly to computers on your private network.
+        NSLocalNetworkUsageDescription: PinchDesk connects directly to computers on your private network.
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -40,45 +40,45 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_OBJC_BRIDGING_HEADER: Farglow/BridgingHeader.h
+        SWIFT_OBJC_BRIDGING_HEADER: PinchDesk/BridgingHeader.h
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc
-        PRODUCT_NAME: Farglow
+        PRODUCT_NAME: PinchDesk
         TARGETED_DEVICE_FAMILY: "1,2"
         OTHER_LDFLAGS: "$(inherited) -lz"
-  FarglowTests:
+  PinchDeskTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: FarglowTests
+      - path: PinchDeskTests
       - path: Purchases.storekit
         buildPhase: resources
     dependencies:
-      - target: Farglow
+      - target: PinchDesk
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.tests
         GENERATE_INFOPLIST_FILE: YES
-  FarglowUITests:
+  PinchDeskUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: FarglowUITests
+      - path: PinchDeskUITests
     dependencies:
-      - target: Farglow
+      - target: PinchDesk
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  Farglow:
+  PinchDesk:
     build:
       targets:
-        Farglow: all
-        FarglowTests: [test]
-        FarglowUITests: [test]
+        PinchDesk: all
+        PinchDeskTests: [test]
+        PinchDeskUITests: [test]
     run:
       storeKitConfiguration: Purchases.storekit
     test:
       targets:
-        - FarglowTests
-        - FarglowUITests
+        - PinchDeskTests
+        - PinchDeskUITests

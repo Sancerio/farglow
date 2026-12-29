@@ -1,6 +1,6 @@
 # Privacy
 
-Farglow doesn't collect anything about you. There is no account, no analytics, no
+PinchDesk doesn't collect anything about you. There is no account, no analytics, no
 advertising and no server of ours.
 
 **What stays on your iPhone or iPad**
@@ -14,18 +14,18 @@ advertising and no server of ours.
 
 **What goes over the network**
 
-- Farglow connects straight to the computers you add. What you see and type goes only
+- PinchDesk connects straight to the computers you add. What you see and type goes only
   between your device and that computer. VNC doesn't encrypt the picture or what you
   type after signing in, so use a private network such as Tailscale, WireGuard or your
   home network.
-- While your list of computers is open, Farglow checks every 20 seconds or so whether
+- While your list of computers is open, PinchDesk checks every 20 seconds or so whether
   each one answers.
 - If you buy the lifetime license, Apple handles the payment. We never see your card,
   your name or your email address. Apple gives developers sales totals.
 
 **Questions**
 
-Open an issue at https://github.com/Sancerio/farglow/issues. Please don't put passwords
+Open an issue at https://github.com/Sancerio/pinchdesk/issues. Please don't put passwords
 or addresses in it.
 
 Last changed on 28 December 2026.
