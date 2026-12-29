@@ -290,6 +290,17 @@ final class RemoteSessionModel: ObservableObject {
         hold(held) { client?.sendKey(key) }
     }
 
+    /// For Farglow's own keyboard. Shift alone sends the finished character, as Apple's
+    /// keyboard does; with ⌘ and the others it is held, as on a real keyboard.
+    func type(_ plain: Unicode.Scalar, shifted: Unicode.Scalar) {
+        guard modifiers.active == [.shift] else { return sendKey(RemoteKey.character(plain)) }
+        client?.sendKey(RemoteKey.character(shifted))
+        modifiers.consume()
+    }
+
+    func holdModifier(_ modifier: RemoteModifier) { modifiers.hold(modifier) }
+    func releaseModifier(_ modifier: RemoteModifier) { modifiers.release(modifier) }
+
     func tapModifier(_ modifier: RemoteModifier) {
         modifiers.tap(modifier)
     }

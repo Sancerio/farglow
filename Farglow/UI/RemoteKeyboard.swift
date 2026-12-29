@@ -5,6 +5,8 @@ import UIKit
 struct KeyboardCaptureView: UIViewRepresentable {
     let session: RemoteSessionModel
     let isActive: Bool
+    /// Off while Farglow's own keyboard is up. The field still takes hardware keys.
+    var showsKeys = true
     let onDone: () -> Void
 
     func makeUIView(context: Context) -> CaptureTextField {
@@ -23,13 +25,15 @@ struct KeyboardCaptureView: UIViewRepresentable {
         field.onDelete = { [session] in session.sendKey(RemoteKey.backspace) }
         field.onReturn = { [session] in session.sendKey(RemoteKey.returnKey) }
         field.onHardwareKey = { [session] in session.sendShortcut($0, key: $1) }
-        field.inputAccessoryView = KeyRowInputView(session: session, onDone: onDone)
+        field.keyRow = KeyRowInputView(session: session, onDone: onDone)
+        field.showsKeys = showsKeys
         field.installInputBridge()
         field.setKeyboardActive(isActive)
         return field
     }
 
     func updateUIView(_ field: CaptureTextField, context: Context) {
+        field.showsKeys = showsKeys
         field.setKeyboardActive(isActive)
     }
 }
@@ -223,6 +227,21 @@ final class CaptureTextField: UITextField {
     var onDelete: (() -> Void)?
     var onReturn: (() -> Void)?
     var onHardwareKey: (([RemoteModifier], UInt32) -> Void)?
+    var keyRow: UIView?
+    var showsKeys = true {
+        didSet {
+            guard showsKeys != oldValue || inputAccessoryView == nil else { return }
+            // An empty view in place of Apple's keyboard.
+            inputView = showsKeys ? nil : UIView()
+            inputAccessoryView = showsKeys ? keyRow : nil
+            inputAssistantItem.leadingBarButtonGroups = showsKeys ? assistantGroups.leading : []
+            inputAssistantItem.trailingBarButtonGroups = showsKeys ? assistantGroups.trailing : []
+            if isFirstResponder { reloadInputViews() }
+        }
+    }
+    private lazy var assistantGroups = (
+        leading: inputAssistantItem.leadingBarButtonGroups, trailing: inputAssistantItem.trailingBarButtonGroups
+    )
     private let returnKeyRelay = ReturnKeyRelay()
     private var isFlushingBufferedText = false
     private var keyboardRequested = false

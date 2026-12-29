@@ -1,5 +1,11 @@
 import SwiftUI
 
+enum KeyboardStyle: String {
+    case apple
+    /// Farglow's own keys, with the trackpad to their right.
+    case besideTrackpad
+}
+
 struct RemoteDesktopView: View {
     @ObservedObject var session: RemoteSessionModel
     @StateObject private var canvas = CanvasController()
@@ -9,7 +15,10 @@ struct RemoteDesktopView: View {
     @AppStorage("smoothScrolling") private var smoothScrolling = true
     @AppStorage("scrollSpeed") private var scrollSpeed = ScrollSpeed.normal
     @AppStorage("hasSeenLaptopGuide") private var hasSeenGuide = false
+    @AppStorage("keyboardStyle") private var keyboardStyle = KeyboardStyle.apple
     @State private var keyboardActive = false
+    /// A phone held upright is too narrow for keys and a trackpad side by side.
+    @State private var isWideEnough = false
     @State private var showsGuide = false
     @State private var controlsCollapsed = false
 
@@ -21,11 +30,19 @@ struct RemoteDesktopView: View {
             let isLandscape = geometry.size.width > geometry.size.height + insets.top + insets.bottom
             // Upright, the phone works like a laptop: the screen above, the trackpad
             // below, and the keyboard under both. Sideways, the screen gets it all.
-            let isLaptop = showsTrackpadPanel && !isLandscape
+            let isWide = isLandscape || geometry.size.width >= 700
+            let isBeside = keyboardActive && keyboardStyle == .besideTrackpad && isWide
+            let isLaptop = isBeside || showsTrackpadPanel && !isLandscape
             let hasPanel = isLaptop && !keyboardActive
             VStack(spacing: 0) {
                 screen(isLandscape: isLandscape, isLaptop: isLaptop)
-                if session.hasFrame, !isLandscape {
+                    .overlay(alignment: .trailing) {
+                        if session.hasFrame, isLandscape, isBeside { typingSideDock }
+                    }
+                if session.hasFrame, isBeside {
+                    if !isLandscape { typingDock }
+                    keysAndTrackpad(in: geometry.size)
+                } else if session.hasFrame, !isLandscape {
                     if !keyboardActive { dock(hasPanel: hasPanel) }
                     if isLaptop {
                         TrackpadPanel(controller: canvas, light: session.light, showsButtons: !keyboardActive)
@@ -36,6 +53,7 @@ struct RemoteDesktopView: View {
                     }
                 }
             }
+            .onChange(of: isWide, initial: true) { isWideEnough = isWide }
             .background {
                 LiveRoom(light: session.light, center: UnitPoint(
                     x: 0.5, y: isLandscape ? 0.5 : hasPanel ? 0.25 : keyboardActive ? 0.3 : 0.45
@@ -49,7 +67,10 @@ struct RemoteDesktopView: View {
         .background {
             // UIKit will not promote an off-screen field to first responder on a
             // physical iPhone, so keep it in the hierarchy but invisible.
-            KeyboardCaptureView(session: session, isActive: keyboardActive) { keyboardActive = false }
+            KeyboardCaptureView(
+                session: session, isActive: keyboardActive,
+                showsKeys: !(keyboardStyle == .besideTrackpad && isWideEnough)
+            ) { keyboardActive = false }
                 .frame(width: 2, height: 2)
                 .opacity(0.01)
                 .allowsHitTesting(false)
@@ -78,6 +99,20 @@ struct RemoteDesktopView: View {
         let remote = session.remoteSize
         let picture = remote.width > 0 ? size.width * remote.height / remote.width : size.height / 2
         return min(max(size.height - picture - 8, 112), max(size.height * 0.5, 112))
+    }
+
+    private func keysAndTrackpad(in size: CGSize) -> some View {
+        let isCompact = size.height < 500
+        return HStack(spacing: 0) {
+            MacKeyboard(session: session, isCompact: isCompact)
+                .padding(.leading, isCompact ? 0 : 10)
+                .padding(.bottom, 6)
+                .frame(width: size.width * 0.6)
+            TrackpadPanel(controller: canvas, light: session.light, buttonHeight: isCompact ? 42 : 56)
+        }
+        .padding(.top, 6)
+        .frame(height: isCompact ? 180 : min(size.height * 0.36, 330))
+        .transition(.move(edge: .bottom))
     }
 
     @ViewBuilder
@@ -170,6 +205,39 @@ struct RemoteDesktopView: View {
         .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
         .opacity(controlsCollapsed ? 0.6 : 1)
         .padding(.trailing, 6)
+    }
+
+    private var typingDock: some View {
+        HStack(spacing: 0) {
+            hideKeyboardButton
+            zoomButton
+            menus
+        }
+        .controlStyle()
+        .frame(height: 50)
+        .background(.white.opacity(0.09), in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.07)))
+        .frame(maxWidth: 380)
+        .padding(.bottom, 10)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var typingSideDock: some View {
+        VStack(spacing: 0) {
+            hideKeyboardButton
+            zoomButton
+            menus
+        }
+        .controlStyle()
+        .frame(width: 48, height: 180)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
+        .padding(.trailing, 6)
+    }
+
+    private var hideKeyboardButton: some View {
+        control("Hide keyboard", systemImage: "keyboard.chevron.compact.down") { keyboardActive = false }
+            .accessibilityIdentifier("hideKeyboardButton")
     }
 
     private var keyboardButton: some View {
@@ -291,6 +359,19 @@ struct RemoteDesktopView: View {
                 }
             }
             .accessibilityIdentifier("scrollingMenu")
+            Menu("Keyboard", systemImage: "keyboard") {
+                Picker("Keyboard", selection: $keyboardStyle) {
+                    Label("Apple’s keyboard", systemImage: "keyboard").tag(KeyboardStyle.apple)
+                    Label {
+                        Text("Next to the trackpad")
+                        Text(UIDevice.current.userInterfaceIdiom == .phone ? "With the phone sideways" : "With Mac keys")
+                    } icon: {
+                        Image(systemName: "rectangle.split.2x1")
+                    }
+                    .tag(KeyboardStyle.besideTrackpad)
+                }
+            }
+            .accessibilityIdentifier("keyboardMenu")
             Button("Refresh screen", systemImage: "arrow.clockwise") { session.refreshScreen() }
             Button("Gestures", systemImage: "hand.draw") { showsGuide = true }
         }

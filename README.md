@@ -24,6 +24,7 @@ No account, no cloud relay, no tracking, nothing to install on the Mac.
   click buttons and a scroll dial you turn with one finger.
 - **Type without losing the pointer.** The trackpad stays above the keyboard, next to
   a row of Mac keys: ⌘ ⌥ ⌃ ⇧, esc, tab, arrows and F1 to F12.
+  Sideways or on an iPad, the keys and the trackpad can also sit next to each other.
 - **Scrolling that feels like a Mac.** It moves pixel by pixel and glides to a stop.
 - **Hold it sideways for the full screen.** Use it as a trackpad, or tap right where you
   want to click.

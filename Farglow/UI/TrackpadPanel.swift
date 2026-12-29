@@ -8,6 +8,7 @@ struct TrackpadPanel: View {
     let controller: CanvasController
     @ObservedObject var light: ScreenLight
     var showsButtons = true
+    var buttonHeight: CGFloat = 56
     static let dialWidth: CGFloat = 46
     private let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
 
@@ -24,7 +25,7 @@ struct TrackpadPanel: View {
                     line.frame(width: 1)
                     MouseButton(title: "Right-click", button: 4, controller: controller)
                 }
-                .frame(height: 56)
+                .frame(height: buttonHeight)
             }
         }
         .background { surface }

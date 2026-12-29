@@ -159,6 +159,57 @@ final class FarglowUITests: XCTestCase {
         XCTAssertTrue(trackpad.waitForExistence(timeout: 3))
     }
 
+    func testKeysAndTrackpadSideBySide() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ApplePersistenceIgnoreState", "YES", "-ui-testing", "-ui-testing-remote", "-hasSeenLaptopGuide", "YES",
+            "-keyboardStyle", "besideTrackpad"
+        ]
+        app.launch()
+
+        // Held upright, a phone is too narrow and keeps Apple's keyboard.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertTrue(app.buttons["keyboardToggleButton"].waitForExistence(timeout: 5))
+            app.buttons["keyboardToggleButton"].tap()
+            XCTAssertTrue(app.buttons["modifier-Command"].waitForExistence(timeout: 3))
+            XCTAssertFalse(app.descendants(matching: .any)["key-Command"].exists)
+            keepScreenshot("upright-keeps-apples-keyboard")
+            // Turning the phone changes over with the keyboard still open, and back.
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCTAssertTrue(app.descendants(matching: .any)["key-Command"].firstMatch.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["modifier-Command"].waitForNonExistence(timeout: 3))
+            XCUIDevice.shared.orientation = .portrait
+            XCTAssertTrue(app.buttons["modifier-Command"].waitForExistence(timeout: 5))
+            keepScreenshot("upright-again")
+            app.buttons["hideKeyboardButton"].tap()
+        }
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCTAssertTrue(app.buttons["collapseControlsButton"].waitForExistence(timeout: 5))
+        app.buttons["keyboardToggleButton"].tap()
+
+        let command = app.descendants(matching: .any)["key-Command"].firstMatch
+        let trackpad = app.otherElements["trackpad"]
+        let viewport = app.otherElements["remoteViewport"]
+        XCTAssertTrue(trackpad.waitForExistence(timeout: 5))
+        XCTAssertTrue(command.exists)
+        XCTAssertLessThan(command.frame.maxX, trackpad.frame.minX)
+        XCTAssertLessThanOrEqual(viewport.frame.maxY, trackpad.frame.minY + 1)
+        XCTAssertGreaterThan(viewport.frame.height, 150)
+        // Apple's keyboard stays away.
+        XCTAssertFalse(app.keyboards.keys["q"].exists)
+
+        command.tap()
+        XCTAssertEqual(command.value as? String, "On for next key")
+        app.descendants(matching: .any)["key-c"].firstMatch.tap()
+        XCTAssertEqual(command.value as? String, "Off")
+        keepScreenshot("keys-beside-trackpad")
+
+        app.buttons["hideKeyboardButton"].tap()
+        XCTAssertTrue(app.buttons["keyboardToggleButton"].waitForExistence(timeout: 3))
+    }
+
     func testTrackpadPanelHidesAndReturns() {
         let app = launch(remote: true)
 

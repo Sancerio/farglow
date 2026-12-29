@@ -76,6 +76,13 @@ struct StickyModifiers: Equatable {
         }
     }
 
+    /// For a key with a finger on it, which stays on until the finger lifts.
+    mutating func hold(_ modifier: RemoteModifier) {
+        if self[modifier] == .off { states[modifier] = .once }
+    }
+
+    mutating func release(_ modifier: RemoteModifier) { states[modifier] = nil }
+
     mutating func consume() {
         states = states.filter { $0.value == .locked }
     }
