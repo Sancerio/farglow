@@ -43,17 +43,16 @@ final class PinchDeskUITests: XCTestCase {
         XCTAssertTrue(wifi.waitForExistence(timeout: 5))
         // iOS versions disagree on whether a link counts as a link or a button.
         let tailscale = app.descendants(matching: .any)["Get Tailscale"].firstMatch
-        let wireGuard = app.descendants(matching: .any)["Get WireGuard"].firstMatch
         XCTAssertFalse(tailscale.exists)
         keepScreenshot("connection-guide-home")
         app.buttons["Away"].tap()
         XCTAssertTrue(tailscale.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(wireGuard.isHittable)
-        print("GUIDE LINK TYPE \(tailscale.elementType.rawValue)")
+        XCTAssertTrue(tailscale.isHittable)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'WireGuard'")).firstMatch.exists)
         keepScreenshot("connection-guide-away")
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCUIDevice.shared.orientation = .landscapeLeft
-            let vpn = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Link both'")).firstMatch
+            let vpn = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Install Tailscale'")).firstMatch
             XCTAssertTrue(vpn.wait(for: \.isHittable, toEqual: true, timeout: 5))
             keepScreenshot("connection-guide-sideways")
             XCUIDevice.shared.orientation = .portrait

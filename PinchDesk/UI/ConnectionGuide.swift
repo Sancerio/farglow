@@ -8,6 +8,7 @@ struct ConnectionGuide: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var place = Place.home
     @State private var reach: CGFloat = 0
+    @State private var hasArrived = false
 
     enum Place: Hashable { case home, away }
 
@@ -20,10 +21,10 @@ struct ConnectionGuide: View {
                 ? AnyLayout(HStackLayout(alignment: .center, spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 VStack(spacing: 10) {
-                    LinkPicture(reach: reach, isAway: place == .away)
+                    LinkPicture(reach: reach, hasArrived: hasArrived, isAway: place == .away)
                         .frame(height: isSideways ? 240 : 300)
                         .accessibilityHidden(true)
-                    Picker("Where you are", selection: $place.animation(reduceMotion ? nil : .smooth(duration: 0.7))) {
+                    Picker("Where you are", selection: $place.animation(reduceMotion ? nil : .smooth(duration: 0.45))) {
                         Text("At home").tag(Place.home)
                         Text("Away").tag(Place.away)
                     }
@@ -59,49 +60,50 @@ struct ConnectionGuide: View {
         }
         .tint(.white)
         .onAppear {
-            guard !reduceMotion else { return reach = 1 }
-            withAnimation(.easeInOut(duration: 1.1).delay(0.35)) { reach = 1 }
-        }
-    }
-
-    @ViewBuilder
-    private var downloads: some View {
-        Link(destination: URL(string: "https://tailscale.com/download")!) {
-            Text("Get Tailscale").fixedSize().frame(minHeight: 44)
-        }
-        Link(destination: URL(string: "https://www.wireguard.com/install/")!) {
-            Text("Get WireGuard").fixedSize().frame(minHeight: 44)
+            guard !reduceMotion else { return (reach, hasArrived) = (1, true) }
+            withAnimation(.easeInOut(duration: 1.1).delay(0.35)) { reach = 1 } completion: { hasArrived = true }
         }
     }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 22) {
             line("Turn on Screen Sharing.", "On the Mac, open System Settings, General, Sharing.")
-            switch place {
-            case .home:
-                line("Join the same Wi-Fi.", "There’s nothing else to install.")
-                line("Type the Mac’s name.", "It’s at the bottom of the same page and ends in .local.")
-            case .away:
-                VStack(alignment: .leading, spacing: 2) {
-                    line("Link both with a VPN.", "Tailscale is the easiest: use the same account on each.")
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 24) { downloads }
-                        VStack(alignment: .leading, spacing: 0) { downloads }
+            VStack(alignment: .leading, spacing: 22) {
+                switch place {
+                case .home:
+                    line("Join the same Wi-Fi.", "There’s nothing else to install.")
+                    line("Type the Mac’s local hostname.", "It’s at the bottom of that Sharing page, like My\u{2011}Mac.local. Then sign in the way you do on the Mac.")
+                case .away:
+                    VStack(alignment: .leading, spacing: 0) {
+                        line("Install Tailscale on both.", "It’s a private link between your devices. Use the same account on each.")
+                        Link(destination: URL(string: "https://tailscale.com/download")!) {
+                            Text("Get Tailscale").font(.body.weight(.semibold)).frame(minHeight: 44)
+                        }
+                        .foregroundStyle(Color(red: 0.36, green: 0.82, blue: 1))
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(red: 0.36, green: 0.82, blue: 1))
+                    // The link brings its own space to tap in.
+                    .padding(.bottom, -12)
+                    line("Copy the Mac’s address.", "In Tailscale it starts with 100. Paste it here, then sign in the way you do on the Mac.")
+                    Text("Already use WireGuard or another VPN? The Mac’s address there works too.")
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                // The links bring their own space to tap in.
-                .padding(.bottom, -12)
-                line("Type its VPN address.", "In Tailscale, that’s the Mac’s name.")
             }
+            .id(place)
+            // The old lines are gone before the new ones come, so they never overlap.
+            .transition(.asymmetric(
+                insertion: .opacity.animation(.easeOut(duration: 0.15).delay(0.1)),
+                removal: .opacity.animation(.easeOut(duration: 0.1))
+            ))
         }
     }
 
     /// What to do, then how, in one breath.
     private func line(_ what: LocalizedStringKey, _ how: LocalizedStringKey) -> some View {
-        (Text(what).foregroundStyle(.white) + Text(verbatim: " ") + Text(how).foregroundStyle(.white.opacity(0.55)))
-            .font(.title3.weight(.medium))
+        (Text(what).fontWeight(.semibold).foregroundStyle(.white) + Text(verbatim: " ")
+            + Text(how).foregroundStyle(.white.opacity(0.6)))
+            .font(.body)
             .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -112,6 +114,8 @@ struct ConnectionGuide: View {
 private struct LinkPicture: View {
     /// How far the light has come from the phone, up to the pointer.
     let reach: CGFloat
+    /// The Mac wakes when the light gets there, not before.
+    let hasArrived: Bool
     let isAway: Bool
 
     var body: some View {
@@ -126,7 +130,7 @@ private struct LinkPicture: View {
                 pointer: pointer, phone: CGPoint(x: phone.x, y: desk - 30), drop: isAway ? 36 : 26, reach: reach
             )
             ZStack {
-                MacDisplay(preview: nil, light: reach > 0.5 ? .on : .off, width: width, showsMark: false)
+                MacDisplay(preview: nil, light: hasArrived ? .on : .off, width: width, showsMark: false)
                     .position(x: mac.x, y: desk - MacDisplay.height(for: width) / 2)
                 // The phone's own edge of the desk: joined to the Mac's at home, apart when away.
                 LinearGradient(colors: [.clear, .white.opacity(0.4), .clear], startPoint: .leading, endPoint: .trailing)
@@ -144,11 +148,15 @@ private struct LinkPicture: View {
                 .shadow(color: Color(red: 0.2, green: 0.45, blue: 1).opacity(0.7), radius: 9)
                 PointerArrow()
                     .fill(.white)
-                    .frame(width: 96, height: 96)
+                    // Rounded like the pointer in the icon.
+                    .overlay { PointerArrow().stroke(.white, style: StrokeStyle(lineWidth: 6, lineJoin: .round)) }
+                    .compositingGroup()
+                    .frame(width: 84, height: 84)
                     .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
                     // The arrow sits up and to the left inside the icon's square.
-                    .position(x: pointer.x + 16, y: pointer.y + 15)
-                    .opacity(reach > 0.9 ? 1 : 0.35)
+                    .position(x: pointer.x + 14, y: pointer.y + 13)
+                    .opacity(hasArrived ? 1 : 0.35)
+                    .animation(.easeOut(duration: 0.3), value: hasArrived)
                 Image(systemName: "lock.fill")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
