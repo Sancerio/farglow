@@ -39,10 +39,21 @@ final class PinchDeskUITests: XCTestCase {
         XCTAssertTrue(guide.waitForExistence(timeout: 5))
         keepScreenshot("welcome")
         guide.tap()
-        XCTAssertTrue(app.staticTexts["Away from home"].waitForExistence(timeout: 5))
-        keepScreenshot("connection-guide")
-        app.swipeUp()
-        keepScreenshot("connection-guide-end")
+        let wifi = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'same Wi-Fi'")).firstMatch
+        XCTAssertTrue(wifi.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.links["Get Tailscale"].exists)
+        keepScreenshot("connection-guide-home")
+        app.buttons["Away"].tap()
+        XCTAssertTrue(app.links["Get Tailscale"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.links["Get WireGuard"].isHittable)
+        keepScreenshot("connection-guide-away")
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            let vpn = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Link both'")).firstMatch
+            XCTAssertTrue(vpn.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            keepScreenshot("connection-guide-sideways")
+            XCUIDevice.shared.orientation = .portrait
+        }
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 5))
 

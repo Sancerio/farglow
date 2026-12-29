@@ -7,6 +7,8 @@ struct MacDisplay: View {
     let preview: PreviewStore.Preview?
     let light: Light
     let width: CGFloat
+    /// The app's pointer on a screen that has no picture yet.
+    var showsMark = true
 
     private var screenWidth: CGFloat { width - 2 * bezel }
     private var bezel: CGFloat { max(5, width * 0.018) }
@@ -57,7 +59,7 @@ struct MacDisplay: View {
                     colors: [Color(red: 0.13, green: 0.2, blue: 0.5), Color(red: 0.03, green: 0.04, blue: 0.13)],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 )
-                PointerMark().frame(width: width * 0.32, height: width * 0.32)
+                if showsMark { PointerMark().frame(width: width * 0.32, height: width * 0.32) }
             }
         }
     }
@@ -247,7 +249,7 @@ private enum Mark {
     }
 }
 
-private struct PointerArrow: Shape {
+struct PointerArrow: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.addLines([
