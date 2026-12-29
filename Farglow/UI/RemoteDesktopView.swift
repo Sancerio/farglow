@@ -362,12 +362,11 @@ struct RemoteDesktopView: View {
             Menu("Keyboard", systemImage: "keyboard") {
                 Picker("Keyboard", selection: $keyboardStyle) {
                     Label("Apple’s keyboard", systemImage: "keyboard").tag(KeyboardStyle.apple)
-                    Label {
-                        Text("Next to the trackpad")
-                        Text(UIDevice.current.userInterfaceIdiom == .phone ? "With the phone sideways" : "With Mac keys")
-                    } icon: {
-                        Image(systemName: "rectangle.split.2x1")
-                    }
+                    // An upright phone keeps Apple's keyboard, so say when this one shows.
+                    Label(
+                        UIDevice.current.userInterfaceIdiom == .phone ? "Next to the trackpad, sideways" : "Next to the trackpad",
+                        systemImage: "rectangle.split.2x1"
+                    )
                     .tag(KeyboardStyle.besideTrackpad)
                 }
             }
