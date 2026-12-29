@@ -13,6 +13,8 @@ struct ConnectionGuide: View {
     enum Place: Hashable { case home, away }
 
     private var isSideways: Bool { verticalSizeClass == .compact }
+    /// The iPad's sheet is wide but short, so the picture gives some height to the words.
+    private var isWide: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     var body: some View {
         ScrollView {
@@ -22,7 +24,7 @@ struct ConnectionGuide: View {
             layout {
                 VStack(spacing: 10) {
                     LinkPicture(reach: reach, hasArrived: hasArrived, isAway: place == .away)
-                        .frame(height: isSideways ? 240 : 300)
+                        .frame(height: isSideways ? 240 : isWide ? 250 : 300)
                         .accessibilityHidden(true)
                     Picker("Where you are", selection: $place.animation(reduceMotion ? nil : .smooth(duration: 0.45))) {
                         Text("At home").tag(Place.home)
@@ -33,10 +35,10 @@ struct ConnectionGuide: View {
                     .accessibilityIdentifier("connectionPlacePicker")
                 }
                 .frame(maxWidth: isSideways ? 380 : .infinity)
-                .padding(.top, isSideways ? 0 : 40)
+                .padding(.top, isSideways ? 0 : isWide ? 20 : 40)
                 steps
-                    .frame(maxWidth: 400, alignment: .leading)
-                    .padding(.top, isSideways ? 24 : 34)
+                    .frame(maxWidth: isWide ? 440 : 400, alignment: .leading)
+                    .padding(.top, isSideways ? 24 : isWide ? 28 : 34)
                     .padding(.horizontal, 28)
                     .padding(.bottom, isSideways ? 24 : 32)
                     // Clear of the close button.
