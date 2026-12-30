@@ -14,8 +14,7 @@ No account, no cloud relay, no tracking, nothing to install on the Mac.
 
 <img src="docs/demo.webp" width="100%" alt="A recording of PinchDesk. Light circles a Mac mini while it connects. A finger on the trackpad moves the Mac's pointer and ticks off a to-do. A finger on the dial scrolls the list. Then the keyboard opens under the trackpad, a command is typed, and it runs on the Mac.">
 
-<sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).<br>
-Typing with the trackpad on screen, and recovering from a frozen picture, are in the test build and reach `main` next.</sub>
+<sub>The real app, recorded in the iPhone simulator with a demo desktop. [Watch it as a video](docs/demo.mp4).</sub>
 
 </div>
 
@@ -25,6 +24,7 @@ Typing with the trackpad on screen, and recovering from a frozen picture, are in
   click buttons and a scroll dial you turn with one finger.
 - **Type without losing the pointer.** The trackpad stays above the keyboard, next to
   a row of Mac keys: ⌘ ⌥ ⌃ ⇧, esc, tab, arrows and F1 to F12.
+  Sideways or on an iPad, the keys and the trackpad can also sit next to each other.
 - **Scrolling that feels like a Mac.** It moves pixel by pixel and glides to a stop.
 - **Hold it sideways for the full screen.** Use it as a trackpad, or tap right where you
   want to click.
@@ -59,15 +59,16 @@ free and has no limit. It needs iOS 17 or newer.
 
 ## Set up your Mac
 
-It takes about two minutes. Your iPhone has to reach the Mac over a private network, and
+It takes about two minutes. On the same Wi-Fi there is nothing to install: skip step 1.
+From anywhere else your iPhone has to reach the Mac over a private network, and
 [Tailscale](https://tailscale.com) is an easy way to do that.
 
 1. Install Tailscale on the Mac and the iPhone, and sign in on both.
 2. On the Mac, open **System Settings → General → Sharing** and turn on
    **Screen Sharing**.
 3. Open its details and keep **Allow access for** to the people who need it.
-4. In PinchDesk, tap **+** and enter the Mac's Tailscale name or address (usually
-   `100.x.x.x`), then your Mac user name and password.
+4. In PinchDesk, tap **+** and pick your Mac from the list, or enter its Tailscale name or
+   address (usually `100.x.x.x`). Then enter your Mac user name and password.
 
 > [!IMPORTANT]
 > Never open port 5900 to the internet or forward it on your router. VNC doesn't encrypt
@@ -120,8 +121,8 @@ Requirements:
 brew install xcodegen
 xcodegen generate
 xcodebuild \
-  -project TailVNC.xcodeproj \
-  -scheme TailVNC \
+  -project PinchDesk.xcodeproj \
+  -scheme PinchDesk \
   -sdk iphonesimulator \
   CODE_SIGNING_ALLOWED=NO \
   build
@@ -134,8 +135,8 @@ request end to end.
 GitHub Actions also runs the unit, protocol integration, and UI tests on every
 push and pull request.
 
-To run on a physical iPhone, open `TailVNC.xcodeproj` (the project still has the old name), select your Apple
-development team for the TailVNC target, and run it on the connected device.
+To run on a physical iPhone, open `PinchDesk.xcodeproj`, select your Apple
+development team for the PinchDesk target, and run it on the connected device.
 
 ### Releasing to TestFlight
 

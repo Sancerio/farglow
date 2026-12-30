@@ -1,4 +1,4 @@
-name: TailVNC
+name: PinchDesk
 options:
   bundleIdPrefix: com.sancerio
   deploymentTarget:
@@ -7,25 +7,26 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    CURRENT_PROJECT_VERSION: "15"
+    CURRENT_PROJECT_VERSION: "27"
     MARKETING_VERSION: "1.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: FZZ26XMXRC
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
-  TailVNC:
+  PinchDesk:
     type: application
     platform: iOS
     sources:
-      - path: TailVNC
+      - path: PinchDesk
     info:
-      path: TailVNC/Info.plist
+      path: PinchDesk/Info.plist
       properties:
-        CFBundleDisplayName: TailVNC
+        CFBundleDisplayName: PinchDesk
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: TailVNC connects directly to computers on your private network.
+        NSLocalNetworkUsageDescription: PinchDesk finds the Macs on your network and connects directly to them.
+        NSBonjourServices: [_rfb._tcp]
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -40,41 +41,45 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_OBJC_BRIDGING_HEADER: TailVNC/BridgingHeader.h
+        SWIFT_OBJC_BRIDGING_HEADER: PinchDesk/BridgingHeader.h
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc
-        PRODUCT_NAME: TailVNC
+        PRODUCT_NAME: PinchDesk
         TARGETED_DEVICE_FAMILY: "1,2"
         OTHER_LDFLAGS: "$(inherited) -lz"
-  TailVNCTests:
+  PinchDeskTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: TailVNCTests
+      - path: PinchDeskTests
+      - path: Purchases.storekit
+        buildPhase: resources
     dependencies:
-      - target: TailVNC
+      - target: PinchDesk
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.tests
         GENERATE_INFOPLIST_FILE: YES
-  TailVNCUITests:
+  PinchDeskUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: TailVNCUITests
+      - path: PinchDeskUITests
     dependencies:
-      - target: TailVNC
+      - target: PinchDesk
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sancerio.tailvnc.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  TailVNC:
+  PinchDesk:
     build:
       targets:
-        TailVNC: all
-        TailVNCTests: [test]
-        TailVNCUITests: [test]
+        PinchDesk: all
+        PinchDeskTests: [test]
+        PinchDeskUITests: [test]
+    run:
+      storeKitConfiguration: Purchases.storekit
     test:
       targets:
-        - TailVNCTests
-        - TailVNCUITests
+        - PinchDeskTests
+        - PinchDeskUITests
