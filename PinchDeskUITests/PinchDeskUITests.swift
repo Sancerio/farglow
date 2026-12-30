@@ -45,8 +45,9 @@ final class PinchDeskUITests: XCTestCase {
         studio.tap()
         XCTAssertEqual(app.textFields["hostField"].value as? String, "Studio.test")
         app.textFields["usernameField"].typeText("demo")
-        XCTAssertTrue(app.secureTextFields["passwordField"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        let isInReach = app.secureTextFields["passwordField"].wait(for: \.isHittable, toEqual: true, timeout: 5)
         keepScreenshot("nearby-picked")
+        XCTAssertTrue(isInReach, app.debugDescription)
         app.buttons["saveButton"].tap()
         // It goes by the name the Mac gave itself, and can't be added twice.
         XCTAssertTrue(app.buttons["computer-Studio"].waitForExistence(timeout: 5))
@@ -81,6 +82,9 @@ final class PinchDeskUITests: XCTestCase {
             XCTAssertTrue(vpn.wait(for: \.isHittable, toEqual: true, timeout: 5))
             keepScreenshot("connection-guide-sideways")
             XCUIDevice.shared.orientation = .portrait
+            // A tap while the screen still turns goes nowhere.
+            let isUpright = NSPredicate { _, _ in app.frame.height > app.frame.width }
+            wait(for: [expectation(for: isUpright, evaluatedWith: nil)], timeout: 5)
         }
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 5))

@@ -29,5 +29,13 @@ jobs:
             -project PinchDesk.xcodeproj \
             -scheme PinchDesk \
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             test
+      - name: Keep the pictures of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults.xcresult
+          retention-days: 3
