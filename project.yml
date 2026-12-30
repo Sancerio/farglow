@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    CURRENT_PROJECT_VERSION: "25"
+    CURRENT_PROJECT_VERSION: "26"
     MARKETING_VERSION: "1.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: FZZ26XMXRC
@@ -25,7 +25,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: PinchDesk connects directly to computers on your private network.
+        NSLocalNetworkUsageDescription: PinchDesk finds the Macs on your network and connects directly to them.
+        NSBonjourServices: [_rfb._tcp]
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:

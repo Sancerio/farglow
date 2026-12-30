@@ -103,7 +103,10 @@ struct ComputersView: View {
         }
         .sensoryFeedback(.error, trigger: failure) { _, new in new != nil }
         .sheet(item: $editor) { request in
-            ComputerEditor(preview: previews[request.computer.id], computer: request.computer, isNew: request.isNew) { computer, authentication in
+            ComputerEditor(
+                preview: previews[request.computer.id], computer: request.computer, isNew: request.isNew,
+                addedHosts: Set(store.computers.map { $0.host.lowercased() })
+            ) { computer, authentication in
                 store.save(computer)
                 start(computer, authentication)
             } onSave: { computer in

@@ -44,6 +44,7 @@
 		74C30C3F62056FEABE9EF921 /* LinkWatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01BC1E680BA2A66870E4C9DA /* LinkWatchTests.swift */; };
 		758A46F7CB91CCB5BF65250A /* ByteCodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644C31FAAB6D362452ED2A33 /* ByteCodingTests.swift */; };
 		7FFCC3A42AF6142D4FD1A2D6 /* RFBZlibStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AAD82C67BD8D0F4F932DE1 /* RFBZlibStream.swift */; };
+		8044486BC6E9B0E5174A31A9 /* NearbyMacsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854287B04450639205255D63 /* NearbyMacsTests.swift */; };
 		83B789B7AF20F3BF42176E70 /* TightDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E712A92814E1C58E86FD0018 /* TightDecoderTests.swift */; };
 		8AD3DC3B9A78D0234AD097D4 /* LinkWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E987BE0D9D952C554F3C75E3 /* LinkWatch.swift */; };
 		98A21116F4CB9A0C5432A1A9 /* RFBPerformanceModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179ABFE15A91D31A4260B868 /* RFBPerformanceModeTests.swift */; };
@@ -66,6 +67,7 @@
 		D59088B948445373D95E8670 /* TouchSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F88A24DD95BF3DC3BE52FF /* TouchSurfaceView.swift */; };
 		E78A4320069AAB44B3CA1FBE /* MacKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A779E4FBC0F6170779E9F50E /* MacKeyboard.swift */; };
 		E89D286886E99E601DE72106 /* RFBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF560ED3F2F306AC2E5871B9 /* RFBClient.swift */; };
+		EEF26C49E04028E80CE11D38 /* NearbyMacs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF94C13DE265D59FE4AAA89 /* NearbyMacs.swift */; };
 		FCDA472F13BDF1B14F9150E1 /* ConnectionGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45FE24D276289F6B899B4F69 /* ConnectionGuide.swift */; };
 /* End PBXBuildFile section */
 
@@ -90,6 +92,7 @@
 		01BC1E680BA2A66870E4C9DA /* LinkWatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWatchTests.swift; sourceTree = "<group>"; };
 		02660D8A39DD62F7261A44EB /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		04D19F170CCA9ADC16DE6A4C /* RemoteDesktopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDesktopView.swift; sourceTree = "<group>"; };
+		0AF94C13DE265D59FE4AAA89 /* NearbyMacs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyMacs.swift; sourceTree = "<group>"; };
 		0DCB120F495F3CD5FDB75871 /* ByteCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteCoding.swift; sourceTree = "<group>"; };
 		0DE8B598623207E35D4D67EB /* ZRLEDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZRLEDecoderTests.swift; sourceTree = "<group>"; };
 		154DABA816169E55C1E6C25F /* PinchDeskTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PinchDeskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -118,6 +121,7 @@
 		7AAD0B49ECC8B877D133C877 /* GestureGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureGuide.swift; sourceTree = "<group>"; };
 		7F1A508E7A11EB2394708631 /* RemoteScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteScrollTests.swift; sourceTree = "<group>"; };
 		84B437CA649F14090AFFBA98 /* TouchInterpreterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchInterpreterTests.swift; sourceTree = "<group>"; };
+		854287B04450639205255D63 /* NearbyMacsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyMacsTests.swift; sourceTree = "<group>"; };
 		860261B777A9602C7C9F4744 /* RFBPixelFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFBPixelFormat.swift; sourceTree = "<group>"; };
 		8605BE1C6F93A0FCA1FCEA3E /* Purchases.storekit */ = {isa = PBXFileReference; path = Purchases.storekit; sourceTree = "<group>"; };
 		90A0B0E669D55FDBB9FBB734 /* ScreenLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLight.swift; sourceTree = "<group>"; };
@@ -189,6 +193,7 @@
 				2586E95F974CA85D0E5A555D /* FreeTimeTests.swift */,
 				01BC1E680BA2A66870E4C9DA /* LinkWatchTests.swift */,
 				4176CA7FD203516EA8056C6C /* MacKeyboardLayoutTests.swift */,
+				854287B04450639205255D63 /* NearbyMacsTests.swift */,
 				7F1A508E7A11EB2394708631 /* RemoteScrollTests.swift */,
 				9A5B5B370232F35C2BDB6970 /* RemoteViewportTests.swift */,
 				9A81FED3E7E7CE966D9233AB /* RFBClientIntegrationTests.swift */,
@@ -221,6 +226,7 @@
 				02660D8A39DD62F7261A44EB /* KeychainStore.swift */,
 				E987BE0D9D952C554F3C75E3 /* LinkWatch.swift */,
 				68E9DBACED309543719B94B0 /* MacKeyboardLayout.swift */,
+				0AF94C13DE265D59FE4AAA89 /* NearbyMacs.swift */,
 				49EA6EC5732221C760C6343E /* RemoteKey.swift */,
 				5651942F5C595356E2561659 /* RemoteScroll.swift */,
 				739FE53E057489FD617F1836 /* RFBAuthentication.swift */,
@@ -418,6 +424,7 @@
 				3A33A409D5BB553A2AC9BE79 /* FreeTimeTests.swift in Sources */,
 				74C30C3F62056FEABE9EF921 /* LinkWatchTests.swift in Sources */,
 				D065C748A1798D6132E0CA35 /* MacKeyboardLayoutTests.swift in Sources */,
+				8044486BC6E9B0E5174A31A9 /* NearbyMacsTests.swift in Sources */,
 				B562A3E9C90F15891694BECA /* RFBClientIntegrationTests.swift in Sources */,
 				99FFE8C912EA40038FAFD01A /* RFBFrameBufferTests.swift in Sources */,
 				98A21116F4CB9A0C5432A1A9 /* RFBPerformanceModeTests.swift in Sources */,
@@ -457,6 +464,7 @@
 				4BCB9ED298E4301D4F3B9930 /* MacDisplay.swift in Sources */,
 				E78A4320069AAB44B3CA1FBE /* MacKeyboard.swift in Sources */,
 				157166B124DDE54A1164084B /* MacKeyboardLayout.swift in Sources */,
+				EEF26C49E04028E80CE11D38 /* NearbyMacs.swift in Sources */,
 				2BF25042C9B24D916F99BC22 /* PinchDeskApp.swift in Sources */,
 				0419802E778A045C5D979150 /* RFBAuthentication.swift in Sources */,
 				E89D286886E99E601DE72106 /* RFBClient.swift in Sources */,
@@ -588,7 +596,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -649,7 +657,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = FZZ26XMXRC;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

@@ -22,8 +22,12 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_rfb._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>PinchDesk connects directly to computers on your private network.</string>
+	<string>PinchDesk finds the Macs on your network and connects directly to them.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

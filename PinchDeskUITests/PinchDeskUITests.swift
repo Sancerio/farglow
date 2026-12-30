@@ -32,6 +32,31 @@ final class PinchDeskUITests: XCTestCase {
         XCTAssertTrue(app.buttons["computer-example.test"].waitForExistence(timeout: 5))
     }
 
+    func testAMacFoundNearbyNeedsOnlyTheSignIn() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-ui-testing", "-nearbyMacs", "Living Room,Studio"]
+        app.launch()
+        XCTAssertTrue(app.buttons["addComputerButton"].waitForExistence(timeout: 5))
+        app.buttons["addComputerButton"].tap()
+        let studio = app.buttons["nearby-Studio"]
+        XCTAssertTrue(studio.waitForExistence(timeout: 5))
+        keepScreenshot("nearby")
+        app.buttons["nearby-Living Room"].tap()
+        studio.tap()
+        XCTAssertEqual(app.textFields["hostField"].value as? String, "Studio.test")
+        app.textFields["usernameField"].typeText("demo")
+        XCTAssertTrue(app.secureTextFields["passwordField"].isHittable)
+        keepScreenshot("nearby-picked")
+        app.buttons["saveButton"].tap()
+        // It goes by the name the Mac gave itself, and can't be added twice.
+        XCTAssertTrue(app.buttons["computer-Studio"].waitForExistence(timeout: 5))
+        app.buttons["addComputerButton"].tap()
+        XCTAssertTrue(studio.waitForExistence(timeout: 5))
+        XCTAssertFalse(studio.isEnabled)
+        XCTAssertTrue(app.buttons["nearby-Living Room"].isEnabled)
+        keepScreenshot("nearby-added")
+    }
+
     func testTheConnectionGuideIsInReachBeforeAndAfterAddingAComputer() {
         let app = launch(remote: false)
         let guide = app.buttons["connectionGuideButton"]

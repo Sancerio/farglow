@@ -74,7 +74,8 @@ struct ConnectionGuide: View {
                 switch place {
                 case .home:
                     line("Join the same Wi-Fi.", "There’s nothing else to install.")
-                    line("Type the Mac’s local hostname.", "It’s at the bottom of that Sharing page, like My\u{2011}Mac.local. Then sign in the way you do on the Mac.")
+                    line("Pick your Mac.", "PinchDesk finds it for you. Then sign in the way you do on the Mac.")
+                    note("Not in the list? Type its local hostname, from the bottom of that Sharing page.")
                 case .away:
                     VStack(alignment: .leading, spacing: 0) {
                         line("Install Tailscale on both.", "It’s a private link between your devices. Use the same account on each.")
@@ -86,10 +87,7 @@ struct ConnectionGuide: View {
                     // The link brings its own space to tap in.
                     .padding(.bottom, -12)
                     line("Copy the Mac’s address.", "In Tailscale it starts with 100. Paste it here, then sign in the way you do on the Mac.")
-                    Text("Already use WireGuard or another VPN? The Mac’s address there works too.")
-                        .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.55))
-                        .fixedSize(horizontal: false, vertical: true)
+                    note("Already use WireGuard or another VPN? The Mac’s address there works too.")
                 }
             }
             .id(place)
@@ -99,6 +97,13 @@ struct ConnectionGuide: View {
                 removal: .opacity.animation(.easeOut(duration: 0.1))
             ))
         }
+    }
+
+    private func note(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(.white.opacity(0.55))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// What to do, then how, in one breath.
