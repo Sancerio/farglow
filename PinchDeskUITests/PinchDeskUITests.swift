@@ -45,7 +45,7 @@ final class PinchDeskUITests: XCTestCase {
         studio.tap()
         XCTAssertEqual(app.textFields["hostField"].value as? String, "Studio.test")
         app.textFields["usernameField"].typeText("demo")
-        XCTAssertTrue(app.secureTextFields["passwordField"].isHittable)
+        XCTAssertTrue(app.secureTextFields["passwordField"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         keepScreenshot("nearby-picked")
         app.buttons["saveButton"].tap()
         // It goes by the name the Mac gave itself, and can't be added twice.

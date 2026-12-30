@@ -49,29 +49,38 @@ struct ComputerEditor: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    if height != .compact {
-                        MacDisplay(preview: preview, light: isAnswering == true ? .on : .off, width: 132)
-                            .padding(.bottom, 14)
-                            .accessibilityHidden(true)
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 14) {
+                        if height != .compact {
+                            MacDisplay(preview: preview, light: isAnswering == true ? .on : .off, width: 132)
+                                .padding(.bottom, 14)
+                                .accessibilityHidden(true)
+                        }
+                        if isNew { nearbyGroup }
+                        addressGroup
+                        signInGroup.id("signIn")
+                        options
+                        if let saveError {
+                            Label(saveError, systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(.orange)
+                        }
+                        if height == .compact { connectButton }
                     }
-                    if isNew { nearbyGroup }
-                    addressGroup
-                    signInGroup
-                    options
-                    if let saveError {
-                        Label(saveError, systemImage: "exclamationmark.triangle.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(.orange)
-                    }
-                    if height == .compact { connectButton }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 4)
+                    .padding(.bottom, 20)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-                .padding(.bottom, 20)
-                .frame(maxWidth: 520)
-                .frame(maxWidth: .infinity)
+                // Below a list of Macs the keyboard, or the hint under the address, would
+                // hide the password while the user name is typed.
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    showSignIn(scroll)
+                }
+                .onChange(of: focus) { showSignIn(scroll) }
+                .onChange(of: isAnswering) { showSignIn(scroll) }
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -125,6 +134,11 @@ struct ComputerEditor: View {
             let time = await HostMonitor.measure(host: host, port: port)
             if !Task.isCancelled { isAnswering = time != nil }
         }
+    }
+
+    private func showSignIn(_ scroll: ScrollViewProxy) {
+        guard focus == .username || focus == .password, height != .compact else { return }
+        withAnimation(.smooth(duration: 0.3)) { scroll.scrollTo("signIn", anchor: .bottom) }
     }
 
     private var connectButton: some View {

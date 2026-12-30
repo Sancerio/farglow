@@ -59,15 +59,16 @@ free and has no limit. It needs iOS 17 or newer.
 
 ## Set up your Mac
 
-It takes about two minutes. Your iPhone has to reach the Mac over a private network, and
+It takes about two minutes. On the same Wi-Fi there is nothing to install: skip step 1.
+From anywhere else your iPhone has to reach the Mac over a private network, and
 [Tailscale](https://tailscale.com) is an easy way to do that.
 
 1. Install Tailscale on the Mac and the iPhone, and sign in on both.
 2. On the Mac, open **System Settings → General → Sharing** and turn on
    **Screen Sharing**.
 3. Open its details and keep **Allow access for** to the people who need it.
-4. In PinchDesk, tap **+** and enter the Mac's Tailscale name or address (usually
-   `100.x.x.x`), then your Mac user name and password.
+4. In PinchDesk, tap **+** and pick your Mac from the list, or enter its Tailscale name or
+   address (usually `100.x.x.x`). Then enter your Mac user name and password.
 
 > [!IMPORTANT]
 > Never open port 5900 to the internet or forward it on your router. VNC doesn't encrypt
