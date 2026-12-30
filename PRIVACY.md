@@ -18,6 +18,8 @@ advertising and no server of ours.
   between your device and that computer. VNC doesn't encrypt the picture or what you
   type after signing in, so use a private network such as Tailscale, WireGuard or your
   home network.
+- While you add a computer, PinchDesk listens on your network for Macs that announce
+  Screen Sharing, and shows their names. The list isn't kept or sent anywhere.
 - While your list of computers is open, PinchDesk checks every 20 seconds or so whether
   each one answers.
 - If you buy the lifetime license, Apple handles the payment. We never see your card,
@@ -28,4 +30,4 @@ advertising and no server of ours.
 Open an issue at https://github.com/Sancerio/pinchdesk/issues. Please don't put passwords
 or addresses in it.
 
-Last changed on 28 December 2026.
+Last changed on 30 December 2026.
