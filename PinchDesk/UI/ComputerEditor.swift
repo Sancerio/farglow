@@ -24,6 +24,7 @@ struct ComputerEditor: View {
     @State private var showsOptions = false
     @State private var confirmsDelete = false
     @State private var isAnswering: Bool?
+    @State private var settling: Task<Void, Never>?
     @FocusState private var focus: Field?
 
     private enum Field { case host, name, username, password, port }
@@ -138,7 +139,15 @@ struct ComputerEditor: View {
 
     private func showSignIn(_ scroll: ScrollViewProxy) {
         guard focus == .username || focus == .password, height != .compact else { return }
-        withAnimation(.smooth(duration: 0.3)) { scroll.scrollTo("signIn", anchor: .bottom) }
+        settling?.cancel()
+        settling = Task {
+            // Again once the keyboard has its room: iOS 18 may still measure without it.
+            for pause in [0, 400] {
+                try? await Task.sleep(for: .milliseconds(pause))
+                guard !Task.isCancelled else { return }
+                withAnimation(.smooth(duration: 0.3)) { scroll.scrollTo("signIn", anchor: .bottom) }
+            }
+        }
     }
 
     private var connectButton: some View {
